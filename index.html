@@ -658,10 +658,27 @@ function drawLawnArtworkExtension(ctx,W,H,startY,first,tile,cropTop){
  const firstH=sourceH*scale;
  ctx.drawImage(first,0,sourceY,first.naturalWidth,sourceH,0,y0,W,firstH);
  const tileScale=W/tile.naturalWidth,tileH=tile.naturalHeight*tileScale;
- let y=y0+firstH-3*scale,guard=0;
+ const overlap=Math.min(76*scale,tileH*.22);
+ // Fade each continuation tile in over the previous artwork so no horizontal join is visible.
+ let cache=tile._seamlessCanvas;
+ if(!cache||cache.width!==Math.ceil(W)||cache.height!==Math.ceil(tileH)){
+  cache=document.createElement('canvas');cache.width=Math.ceil(W);cache.height=Math.ceil(tileH);
+  const tctx=cache.getContext('2d');
+  tctx.imageSmoothingEnabled=true;
+  tctx.drawImage(tile,0,0,tile.naturalWidth,tile.naturalHeight,0,0,cache.width,cache.height);
+  tctx.globalCompositeOperation='destination-in';
+  const mask=tctx.createLinearGradient(0,0,0,overlap);
+  mask.addColorStop(0,'rgba(0,0,0,0)');
+  mask.addColorStop(1,'rgba(0,0,0,1)');
+  tctx.fillStyle=mask;tctx.fillRect(0,0,cache.width,overlap);
+  tctx.fillStyle='#000';tctx.fillRect(0,overlap,cache.width,cache.height-overlap);
+  tctx.globalCompositeOperation='source-over';
+  tile._seamlessCanvas=cache;
+ }
+ let y=y0+firstH-overlap,guard=0;
  while(y<H&&guard++<100){
-  ctx.drawImage(tile,0,0,tile.naturalWidth,tile.naturalHeight,0,y,W,tileH);
-  y+=tileH-3*scale;
+  ctx.drawImage(cache,0,y);
+  y+=tileH-overlap;
  }
  return true;
 }
@@ -731,6 +748,7 @@ function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layou
  ctx.textAlign='center';ctx.font='bold '+Math.max(11,19*m.sy)+'px "Gowun Dodum",sans-serif';ctx.lineWidth=Math.max(2,4*m.sy);ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
  [['신랑 윤성',W/2-78*m.sx],['신부 소미',W/2+78*m.sx]].forEach(([t,x])=>{ctx.strokeText(t,x,330*m.sy);ctx.fillText(t,x,330*m.sy);});
  canvas._guestHitRects=[];
+ const pendingBubbles=[];
  const valid=items.filter(g=>g.x!==null&&g.x!==undefined&&g.y!==null&&g.y!==undefined&&Number.isFinite(Number(g.x))&&Number.isFinite(Number(g.y)));
  const oldCluster=items.length>=5&&valid.length===items.length&&Math.max(...valid.map(g=>Number(g.y)))<.68;
  const slot=3000,visible=2500,autoIndex=items.length?Math.floor(now/slot)%items.length:-1,phase=now%slot;
@@ -744,18 +762,32 @@ function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layou
   const showBubble=bubbles==='sequence'?i===active:(bubbles==='all'&&(selected||(!selectedActive&&i===autoIndex&&phase<visible)));
   if(showBubble){
    const fade=bubbles==='sequence'?1:(selected?Math.min(1,(now-selectedMapGuestAt)/180,(2200-(now-selectedMapGuestAt))/320):Math.min(1,phase/220,(visible-phase)/300));
-   const fontSize=Math.max(W<=1000?13:10,15*m.sy),bm=bubbleLayout(g.message||'',Math.min(230*m.sx,W/m.cols*.9),'bold '+fontSize+'px "Gowun Dodum",sans-serif');
-   const bw=bm.width,bh=bm.lines.length*21*m.sy+22*m.sy,px=Math.max(5*m.sx,Math.min(W-bw-5*m.sx,x-bw/2)),py=Math.max(350*m.sy,y-sh-42*m.sy-bh);
-   ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,fade));ctx.translate(x,py+bh);ctx.scale(1,.96);
-   ctx.fillStyle='#4c342d';ctx.fillRect(px+4*m.sx-x,4*m.sy,bw,bh);ctx.fillStyle='#fffdf8';ctx.strokeStyle='#8b6550';ctx.lineWidth=Math.max(1.5,3*m.sx);ctx.fillRect(px-x,0,bw,bh);ctx.strokeRect(px-x,0,bw,bh);
-   ctx.beginPath();ctx.moveTo(-7*m.sx,bh-1);ctx.lineTo(8*m.sx,bh-1);ctx.lineTo(0,bh+10*m.sy);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+fontSize+'px "Gowun Dodum",sans-serif';ctx.fillStyle='#49352c';bm.lines.forEach((line,j)=>ctx.fillText(line,0,13*m.sy+j*21*m.sy,bw-12*m.sx));ctx.restore();
+   const fontSize=Math.max(W<=1000?18:12,16*m.sy);
+   const maxBubbleW=W<=1000?W*.68:Math.min(360*m.sx,W/m.cols*1.25);
+   const bm=bubbleLayout(g.message||'',maxBubbleW,'bold '+fontSize+'px "Gowun Dodum",sans-serif');
+   const lineH=Math.max(fontSize*1.45,22*m.sy),pad=Math.max(12*m.sx,fontSize*.7);
+   const bw=bm.width,bh=bm.lines.length*lineH+pad*2;
+   const px=Math.max(6*m.sx,Math.min(W-bw-6*m.sx,x-bw/2));
+   const py=Math.max(headerH+16*m.sy,y-sh-22*m.sy-bh);
+   pendingBubbles.push({x,y,px,py,bw,bh,fade,fontSize,lineH,pad,lines:bm.lines});
   }
   ctx.fillStyle='rgba(43,59,36,.25)';ctx.fillRect(x-sw*.34,y+5*m.sy,sw*.68,6*m.sy);
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x-sw/2,y-sh+Math.abs(Math.sin(motion*2))*.9*m.sy);drawSprite(ctx,0,0,sw/200,g.avatar);ctx.restore();
   ctx.font='bold '+Math.max(W<=1000?16:10,17*m.sy)+'px "Gowun Dodum",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=Math.max(2,4*m.sy);ctx.lineJoin='round';ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
   const name=String(g.name||'하객').slice(0,12);ctx.strokeText(name,x,y+9*m.sy,W/m.cols-8*m.sx);ctx.fillText(name,x,y+9*m.sy,W/m.cols-8*m.sx);
   canvas._guestHitRects.push({index:i,x,y,w:Math.max(58*m.sx,W/m.cols*.65),h:sh+28*m.sy});
+ });
+ // Draw dialogue after every sprite and name so no character can cover the message.
+ pendingBubbles.forEach(b=>{
+  const tailX=Math.max(14*m.sx,Math.min(b.bw-14*m.sx,b.x-b.px));
+  ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,b.fade));
+  ctx.fillStyle='rgba(56,39,31,.24)';ctx.fillRect(b.px+4*m.sx,b.py+4*m.sy,b.bw,b.bh);
+  ctx.fillStyle='#fffdf8';ctx.strokeStyle='#795b49';ctx.lineWidth=Math.max(1.5,2.5*m.sx);
+  ctx.beginPath();ctx.moveTo(b.px+tailX-8*m.sx,b.py+b.bh-2*m.sy);ctx.lineTo(b.px+tailX+8*m.sx,b.py+b.bh-2*m.sy);ctx.lineTo(b.x,b.py+b.bh+11*m.sy);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillRect(b.px,b.py,b.bw,b.bh);ctx.strokeRect(b.px,b.py,b.bw,b.bh);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+b.fontSize+'px "Gowun Dodum",sans-serif';ctx.fillStyle='#49352c';
+  b.lines.forEach((line,j)=>ctx.fillText(line,b.px+b.bw/2,b.py+b.pad+b.lineH*(j+.5),b.bw-2*b.pad));
+  ctx.restore();
  });
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff8e8';ctx.font='bold '+Math.max(12,20*m.sy)+'px "Gowun Dodum",sans-serif';ctx.fillText(items.length+'명의 하객이 축하를 전합니다',W/2,H-36*m.sy);
 }
