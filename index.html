@@ -925,7 +925,7 @@ function animateScenes(){
  const wall=$('wallCanvas'),stage=$('movieStage'),publicMap=$('publicMapCanvas');
  if(wall && !$('admin').classList.contains('hidden') && dragTarget===null && $('admin').classList.contains('active') && admin){drawScene(wall,guests,{bubbles:'all'});}
  if(stage && $('export').classList.contains('active') && !(recorder&&recorder.state==='recording')){drawScene(stage,guests,{bubbles:'all'});}
- if(publicMap && $('wall').classList.contains('active')){drawScene(publicMap,guests,{bubbles:'all'});}
+ if(publicMap && $('wall').classList.contains('active') && performance.now()-lastPublicMapFrame>100){lastPublicMapFrame=performance.now();drawScene(publicMap,guests,{bubbles:'all'});}
  requestAnimationFrame(animateScenes);
 }
 requestAnimationFrame(animateScenes);
