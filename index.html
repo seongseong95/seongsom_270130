@@ -635,8 +635,8 @@ gardenBackground.onload=redrawGardenScenes;
 function rpgSceneMetrics(W,itemCount){
  const sx=W/1280,baseH=W>1000?W*.66:W,sy=baseH/1280;
  // Keep chibi sprites comfortably separated: three columns on portrait, eight on landscape.
- const cols=W<=1000?3:7,rows=Math.max(1,Math.ceil(itemCount/cols));
- const startY=(W<=1000?900:560)*sy,bottom=130*sy;
+ const cols=W<=1000?3:8,rows=Math.max(1,Math.ceil(itemCount/cols));
+ const startY=(W<=1000?620:560)*sy,bottom=130*sy;
  const layoutH=W<=1000?Math.max(baseH,440+rows*178+150):baseH;
  const step=rows<=4?Math.max(150*sy,(layoutH-startY-bottom)/Math.max(1,rows-1)):Math.max(170*sy,(layoutH-startY-bottom)/Math.max(1,rows-1));
  const height=Math.max(layoutH,startY+(rows-1)*step+bottom);
@@ -755,16 +755,16 @@ function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layou
  const oldCluster=items.length>=5&&valid.length===items.length&&Math.max(...valid.map(g=>Number(g.y)))<.68;
  const slot=3000,visible=2500,autoIndex=items.length?Math.floor(now/slot)%items.length:-1,phase=now%slot;
  items.forEach((g,i)=>{
-  const p=rpgDefaultGuestPosition(i,W,H,items.length);
-  // The public guestbook is a designed poster, not a free-positioning game board.
-  // Always use the balanced grid so old database coordinates cannot scatter guests or cover the couple.
-  const bx=p.x,by=p.y;
+  const p=rpgDefaultGuestPosition(i,W,H,items.length),useSaved=layout&&!oldCluster&&g.x!==null&&g.x!==undefined&&g.y!==null&&g.y!==undefined;
+  const bx=useSaved?Number(g.x)*W:p.x,by=useSaved?Number(g.y)*H:p.y;
   const sw=Math.min((W<=1000?90:58)*m.sx,(W/m.cols)*.38),sh=sw*1.4;
   // Static poster composition: character positions do not bob or wander.
   const x=bx,y=by;
-  const showBubble=bubbles==='sequence'?i===active:(bubbles==='all'&&i===autoIndex&&phase<visible);
+  const selected=selectedMapGuest===i&&now-selectedMapGuestAt<2200;
+  const selectedActive=selectedMapGuest>=0&&now-selectedMapGuestAt<2200;
+  const showBubble=bubbles==='sequence'?i===active:(bubbles==='all'&&(selected||(!selectedActive&&i===autoIndex&&phase<visible)));
   if(showBubble){
-   const fade=bubbles==='sequence'?1:Math.min(1,phase/220,(visible-phase)/300);
+   const fade=bubbles==='sequence'?1:(selected?Math.min(1,(now-selectedMapGuestAt)/180,(2200-(now-selectedMapGuestAt))/320):Math.min(1,phase/220,(visible-phase)/300));
    const fontSize=Math.max(W<=1000?18:12,16*m.sy);
    const maxBubbleW=W<=1000?W*.68:Math.min(360*m.sx,W/m.cols*1.25);
    const bm=bubbleLayout(g.message||'',maxBubbleW,'bold '+fontSize+'px "Gowun Dodum",sans-serif');
