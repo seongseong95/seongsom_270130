@@ -636,7 +636,7 @@ function rpgSceneMetrics(W,itemCount){
  const sx=W/1280,baseH=W>1000?W*.66:W,sy=baseH/1280;
  // Keep chibi sprites comfortably separated: three columns on portrait, eight on landscape.
  const cols=W<=1000?3:8,rows=Math.max(1,Math.ceil(itemCount/cols));
- const startY=(W<=1000?620:560)*sy,bottom=130*sy;
+ const startY=(W<=1000?900:560)*sy,bottom=130*sy;
  const layoutH=W<=1000?Math.max(baseH,440+rows*178+150):baseH;
  const step=rows<=4?Math.max(150*sy,(layoutH-startY-bottom)/Math.max(1,rows-1)):Math.max(170*sy,(layoutH-startY-bottom)/Math.max(1,rows-1));
  const height=Math.max(layoutH,startY+(rows-1)*step+bottom);
@@ -684,6 +684,8 @@ function drawLawnArtworkExtension(ctx,W,H,startY,first,tile,cropTop){
 }
 function drawRpgGround(ctx,W,H){
  const m=rpgSceneMetrics(W,guests.length),baseH=Math.min(H,m.baseH);
+ // Always paint a continuous lawn underneath every image layer; missing/short continuation files can never expose black.
+ const under=ctx.createLinearGradient(0,0,0,H);under.addColorStop(0,'#a9d16c');under.addColorStop(.55,'#b9d96f');under.addColorStop(1,'#a4c95f');ctx.fillStyle=under;ctx.fillRect(0,0,W,H);
  if(typeof gardenBackground!=='undefined'&&gardenBackground.complete&&gardenBackground.naturalWidth){
   ctx.drawImage(gardenBackground,0,0,W,baseH);
   if(H>baseH){
@@ -755,8 +757,9 @@ function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layou
  items.forEach((g,i)=>{
   const p=rpgDefaultGuestPosition(i,W,H,items.length),useSaved=layout&&!oldCluster&&g.x!==null&&g.x!==undefined&&g.y!==null&&g.y!==undefined;
   const bx=useSaved?Number(g.x)*W:p.x,by=useSaved?Number(g.y)*H:p.y;
-  const sw=Math.min((W<=1000?76:58)*m.sx,(W/m.cols)*.34),sh=sw*1.4,motion=now/1000+i*1.71;
-  const x=bx+Math.sin(motion*1.8)*Math.min(5*m.sx,sw*.08),y=by-Math.max(0,Math.sin(motion*1.3+i))*2.5*m.sy;
+  const sw=Math.min((W<=1000?90:58)*m.sx,(W/m.cols)*.38),sh=sw*1.4;
+  // Static poster composition: character positions do not bob or wander.
+  const x=bx,y=by;
   const selected=selectedMapGuest===i&&now-selectedMapGuestAt<2200;
   const selectedActive=selectedMapGuest>=0&&now-selectedMapGuestAt<2200;
   const showBubble=bubbles==='sequence'?i===active:(bubbles==='all'&&(selected||(!selectedActive&&i===autoIndex&&phase<visible)));
@@ -768,7 +771,9 @@ function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layou
    const lineH=Math.max(fontSize*1.45,22*m.sy),pad=Math.max(12*m.sx,fontSize*.7);
    const bw=bm.width,bh=bm.lines.length*lineH+pad*2;
    const px=Math.max(6*m.sx,Math.min(W-bw-6*m.sx,x-bw/2));
-   const py=Math.max(headerH+16*m.sy,y-sh-22*m.sy-bh);
+   const stageClearY=(W<=1000?330:350)*m.sy;
+   const preferredY=y-sh-22*m.sy-bh;
+   const py=Math.max(stageClearY,preferredY);
    pendingBubbles.push({x,y,px,py,bw,bh,fade,fontSize,lineH,pad,lines:bm.lines});
   }
   ctx.fillStyle='rgba(43,59,36,.25)';ctx.fillRect(x-sw*.34,y+5*m.sy,sw*.68,6*m.sy);
@@ -781,8 +786,8 @@ function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layou
  pendingBubbles.forEach(b=>{
   const tailX=Math.max(14*m.sx,Math.min(b.bw-14*m.sx,b.x-b.px));
   ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,b.fade));
-  ctx.fillStyle='rgba(56,39,31,.24)';ctx.fillRect(b.px+4*m.sx,b.py+4*m.sy,b.bw,b.bh);
-  ctx.fillStyle='#fffdf8';ctx.strokeStyle='#795b49';ctx.lineWidth=Math.max(1.5,2.5*m.sx);
+  ctx.fillStyle='rgba(56,39,31,.18)';ctx.fillRect(b.px+4*m.sx,b.py+4*m.sy,b.bw,b.bh);
+  ctx.fillStyle='#fffaf0';ctx.strokeStyle='#795b49';ctx.lineWidth=Math.max(1.5,2.5*m.sx);
   ctx.beginPath();ctx.moveTo(b.px+tailX-8*m.sx,b.py+b.bh-2*m.sy);ctx.lineTo(b.px+tailX+8*m.sx,b.py+b.bh-2*m.sy);ctx.lineTo(b.x,b.py+b.bh+11*m.sy);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillRect(b.px,b.py,b.bw,b.bh);ctx.strokeRect(b.px,b.py,b.bw,b.bh);
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+b.fontSize+'px "Gowun Dodum",sans-serif';ctx.fillStyle='#49352c';
