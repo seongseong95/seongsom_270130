@@ -611,7 +611,7 @@ function syncBubblePreview(){
 function drawPreview(){const c=$('avatarPreview');if(!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=true;drawSprite(ctx,0,0,1,getAvatar());syncBubblePreview();if($('previewName'))$('previewName').textContent=$('guestName').value||'하객 이름';if($('messageCount'))$('messageCount').textContent=($('message').value||'').length+' / 200';}
 ['guestName','message'].forEach(id=>$(id).addEventListener('input',drawPreview));
 function normalized(g){return {id:g.id||uid(),name:g.name||'하객',message:g.message||'',avatar:g.avatar||getAvatar(),created_at:g.created_at||new Date().toISOString(),x:g.x??null,y:g.y??null}}
-function renderWall(){const count=$('guestCount');if(count)count.textContent=`참여 ${guests.length}명`;const c=$('publicMapCanvas');if(c)drawScene(c,guests,{bubbles:'all'});}
+function renderWall(){const count=$('guestCount');if(count)count.textContent=`참여 ${guests.length}명`;const c=$('publicMapCanvas');if(c){const width=window.matchMedia('(max-width: 760px)').matches?760:1920;if(c.width!==width)c.width=width;drawScene(c,guests,{bubbles:'all'});}}
 function canvasCtx(c){const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;return ctx}
 const gardenBackground=new Image();gardenBackground.src=EMBEDDED_ASSETS['garden-background'];
 // Desktop-only continuation copied from the lower edge of the garden artwork.
@@ -921,9 +921,10 @@ renderAllOptions();drawPreview();
 $('exportControls').classList.add('hidden');$('export').querySelector('.panel').classList.add('viewer-mode');
 // Continuous animation loop keeps the wedding couple and guest sprites moving on the canvases.
 function animateScenes(){
- const wall=$('wallCanvas'),stage=$('movieStage');
+ const wall=$('wallCanvas'),stage=$('movieStage'),publicMap=$('publicMapCanvas');
  if(wall && !$('admin').classList.contains('hidden') && dragTarget===null && $('admin').classList.contains('active') && admin){drawScene(wall,guests,{bubbles:'all'});}
  if(stage && $('export').classList.contains('active') && !(recorder&&recorder.state==='recording')){drawScene(stage,guests,{bubbles:'all'});}
+ if(publicMap && $('wall').classList.contains('active')){drawScene(publicMap,guests,{bubbles:'all'});}
  requestAnimationFrame(animateScenes);
 }
 requestAnimationFrame(animateScenes);
