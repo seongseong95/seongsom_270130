@@ -8,9 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#fbf4df;--ink:#282b28;--muted:#737469;--green:#b9d7a8;--pink:#f2b9bd;--yellow:#f6dc88;--blue:#b9d9e9;--line:#34382f;--white:#fffdf7}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff4e3 0,#f9e7d5 420px,#f7eddb 100%);color:var(--ink);font-family:"Gowun Dodum",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#252d43 0,#6b5b63 250px,#f7e9cf 520px,var(--paper) 800px);color:var(--ink);font-family:"Gowun Dodum",sans-serif}
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.2;background-image:radial-gradient(#aaa084 .7px,transparent .7px);background-size:7px 7px}
-header{text-align:center;padding:26px 16px 22px;background:linear-gradient(180deg,#fff8e9,#f8e8d8);color:#57372d;border-bottom:3px solid #b78a68;position:relative;overflow:hidden}header:before,header:after{content:"✦  ✧  ✦  ✧  ✦";position:absolute;left:0;right:0;color:#f7d990;opacity:.75;letter-spacing:18px;font-size:18px;animation:twinkle 3s ease-in-out infinite alternate}header:before{top:8px}header:after{bottom:8px}@keyframes twinkle{from{opacity:.35;transform:translateY(0)}to{opacity:.9;transform:translateY(3px)}}
+header{text-align:center;padding:38px 16px 26px;background:linear-gradient(180deg,rgba(30,38,58,.93),rgba(80,63,69,.94));color:#fff3d7;border-bottom:4px solid #d5b76c;position:relative;overflow:hidden}header:before,header:after{content:"✦  ✧  ✦  ✧  ✦";position:absolute;left:0;right:0;color:#f7d990;opacity:.75;letter-spacing:18px;font-size:18px;animation:twinkle 3s ease-in-out infinite alternate}header:before{top:8px}header:after{bottom:8px}@keyframes twinkle{from{opacity:.35;transform:translateY(0)}to{opacity:.9;transform:translateY(3px)}}
 .pixel{font-family:"Press Start 2P",monospace;line-height:1.8}.eyebrow{font:9px/1.8 "Press Start 2P",monospace;color:#5f6c50}
 h1{font:clamp(17px,3.7vw,29px)/1.8 "Press Start 2P",monospace;margin:15px 0}.subtitle{font-size:14px;line-height:1.9}.couple{font-size:21px;font-weight:bold;margin-top:15px}
 nav{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:13px;border-bottom:2px dashed #b9b19d;background:linear-gradient(90deg,#f8e8c9,#fffaf0,#f8e8c9)}
@@ -26,7 +26,7 @@ label{display:block;font-weight:bold;font-size:13px;margin:13px 0 6px}input,text
 .previewbubble{position:relative;box-sizing:border-box;background:#fffdf8;border:2px solid #34382f;padding:8px 10px;width:200px;max-width:100%;min-height:38px;box-shadow:4px 4px 0 #34382f;font-size:15px;font-weight:700;line-height:23px;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 .previewbubble:after{content:"";position:absolute;left:18px;bottom:-9px;width:14px;height:9px;background:#fffdf8;border-bottom:2px solid #34382f;border-left:2px solid #34382f;transform:skewY(-28deg)}
 .hint{font-size:12px;color:var(--muted);line-height:1.7}.status{font-size:12px;color:#4c6847}.hidden{display:none!important}
-.guestwall{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;align-items:start}.public-map-wrap{max-height:none!important;overflow:auto!important;background:#fff4df!important;border:4px double #8b6652!important;border-radius:22px!important;padding:8px!important;box-shadow:0 0 0 4px #fffaf0,0 8px 24px #8d725b33}.public-map-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:12px}
+.guestwall{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;align-items:start}.public-map-wrap{max-height:none!important;overflow:auto!important;background:#9bc766!important}.public-map-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .guesttile{min-width:0;text-align:center;padding:8px 5px 10px;border:1px solid #d8cfba;background:#fff9e8;position:relative}
 .guesttile:nth-child(3n){background:#f7e8e5}.guesttile:nth-child(3n+1){background:#eaf0e1}
 .guesttile .bubble{position:relative;box-sizing:border-box;font-size:13px;line-height:20px;min-height:38px;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap;text-align:center;margin:0 auto 13px;width:200px;max-width:100%;padding:8px 10px;background:#fffdf8;border:2px solid #34382f;box-shadow:4px 4px 0 #34382f}.guesttile .bubble:after{content:"";position:absolute;left:18px;bottom:-9px;width:14px;height:9px;background:#fffdf8;border-bottom:2px solid #34382f;border-left:2px solid #34382f;transform:skewY(-28deg)}
@@ -42,7 +42,7 @@ label{display:block;font-weight:bold;font-size:13px;margin:13px 0 6px}input,text
 .guesttile .smallmeta{font-size:10px;color:var(--muted)}
 .adminbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.adminbar button{flex:0 0 auto}
 .adminlayout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}
-.canvaswrap{border:4px double #8b6652;border-radius:22px;background:#fff4df;padding:10px;overflow:auto;max-height:72vh;box-shadow:0 0 0 5px #fffaf0,0 8px 24px #8d725b44}
+.canvaswrap{border:2px solid #d5b76c;background:#242c43;padding:8px;overflow:auto;max-height:72vh;box-shadow:0 0 0 4px #fff0cf,0 8px 24px #51433155}
 #wallCanvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#242c43}
 .sidepanel{border:2px solid var(--line);background:#fffaf0;padding:13px;align-self:start}
 .listitem{display:flex;justify-content:space-between;gap:6px;align-items:center;border-top:1px dashed #b7af9e;padding:8px 0;font-size:12px}
@@ -611,9 +611,9 @@ function syncBubblePreview(){
 function drawPreview(){const c=$('avatarPreview');if(!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=true;drawSprite(ctx,0,0,1,getAvatar());syncBubblePreview();if($('previewName'))$('previewName').textContent=$('guestName').value||'하객 이름';if($('messageCount'))$('messageCount').textContent=($('message').value||'').length+' / 200';}
 ['guestName','message'].forEach(id=>$(id).addEventListener('input',drawPreview));
 function normalized(g){return {id:g.id||uid(),name:g.name||'하객',message:g.message||'',avatar:g.avatar||getAvatar(),created_at:g.created_at||new Date().toISOString(),x:g.x??null,y:g.y??null}}
-function renderWall(){const count=$('guestCount');if(count)count.textContent=`참여 ${guests.length}명`;const c=$('publicMapCanvas');if(c){const width=window.matchMedia('(max-width: 760px)').matches?760:1920;if(c.width!==width)c.width=width;drawScene(c,guests,{bubbles:'all'});}}
+function renderWall(){const count=$('guestCount');if(count)count.textContent=`참여 ${guests.length}명`;const c=$('publicMapCanvas');if(c)drawScene(c,guests,{bubbles:'all'});}
 function canvasCtx(c){const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;return ctx}
-const gardenBackground=new Image();gardenBackground.src=EMBEDDED_ASSETS['garden-background'].replace('data:image/image/jpeg','data:image/jpeg');
+const gardenBackground=new Image();gardenBackground.src=EMBEDDED_ASSETS['garden-background'];
 // Desktop-only continuation copied from the lower edge of the garden artwork.
 const pcLawnFirst=new Image();
 pcLawnFirst.src='./assets/embedded-061.jpg';
@@ -624,177 +624,61 @@ const portraitLawnFirst=new Image();
 portraitLawnFirst.src='./assets/embedded-063.jpg';
 const portraitLawnTile=new Image();
 portraitLawnTile.src='./assets/embedded-064.jpg';
-function redrawGardenScenes(){
- if($('movieStage'))drawScene($('movieStage'),guests,{bubbles:'all'});
- if($('publicMapCanvas'))drawScene($('publicMapCanvas'),guests,{bubbles:'all'});
- if($('wallCanvas'))drawScene($('wallCanvas'),guests,{bubbles:'all'});
-}
-gardenBackground.onerror=()=>console.error('정원 배경 이미지 로드 실패');
-gardenBackground.onload=redrawGardenScenes;
-[pcLawnFirst,pcLawnTile,portraitLawnFirst,portraitLawnTile].forEach(img=>{img.onload=redrawGardenScenes;img.onerror=()=>console.warn('정원 연장 이미지 로드 실패',img.src);});
-function rpgSceneMetrics(W,itemCount){
- const sx=W/1280,baseH=W>1000?W*.66:W,sy=baseH/1280;
- // Keep chibi sprites comfortably separated: three columns on portrait, eight on landscape.
- const cols=W<=1000?3:8,rows=Math.max(1,Math.ceil(itemCount/cols));
- const startY=(W<=1000?620:560)*sy,bottom=130*sy;
- const layoutH=W<=1000?Math.max(baseH,440+rows*178+150):baseH;
- const step=rows<=4?Math.max(150*sy,(layoutH-startY-bottom)/Math.max(1,rows-1)):Math.max(170*sy,(layoutH-startY-bottom)/Math.max(1,rows-1));
- const height=Math.max(layoutH,startY+(rows-1)*step+bottom);
- return {sx,sy,baseH,layoutH,cols,rows,startY,bottom,step,height};
-}
+gardenBackground.onerror=()=>console.error('정원 배경 이미지 로드 실패');gardenBackground.onload=()=>{if($('movieStage'))drawScene($('movieStage'),guests,{bubbles:'all'});if(admin&&$('wallCanvas'))drawScene($('wallCanvas'),guests,{bubbles:'all'});};
 function fitSceneCanvasHeight(canvas,itemCount){
- if(!canvas)return;const m=rpgSceneMetrics(canvas.width||1920,itemCount);
- if(canvas.height!==Math.ceil(m.height))canvas.height=Math.ceil(m.height);
+ if(!canvas)return;const cols=Math.max(2,Math.floor((canvas.width||1920)/190)),rows=Math.max(1,Math.ceil(itemCount/cols));
+ const h=Math.max(1080,420+rows*178+150);if(canvas.height!==h)canvas.height=h;
 }
-let selectedMapGuest=-1,selectedMapGuestAt=0;
+let selectedMapGuest=-1;
 function pixelFlower(ctx,x,y,s=1){
  ctx.fillStyle='#fff2df';for(let p=0;p<4;p++){const a=p*Math.PI/2;ctx.fillRect(Math.round(x+Math.cos(a)*4*s),Math.round(y+Math.sin(a)*4*s),4*s,4*s);}
  ctx.fillStyle='#e8b94f';ctx.fillRect(x-s,y-s,3*s,3*s);
 }
-function drawLawnArtworkExtension(ctx,W,H,startY,first,tile,cropTop){
- if(!first?.complete||!first.naturalWidth||!tile?.complete||!tile.naturalWidth)return false;
- const y0=Math.max(0,startY-8),scale=W/first.naturalWidth;
- const sourceY=Math.min(cropTop,first.naturalHeight-1),sourceH=first.naturalHeight-sourceY;
- const firstH=sourceH*scale;
- ctx.drawImage(first,0,sourceY,first.naturalWidth,sourceH,0,y0,W,firstH);
- const tileScale=W/tile.naturalWidth,tileH=tile.naturalHeight*tileScale;
- const overlap=Math.min(76*scale,tileH*.22);
- // Fade each continuation tile in over the previous artwork so no horizontal join is visible.
- let cache=tile._seamlessCanvas;
- if(!cache||cache.width!==Math.ceil(W)||cache.height!==Math.ceil(tileH)){
-  cache=document.createElement('canvas');cache.width=Math.ceil(W);cache.height=Math.ceil(tileH);
-  const tctx=cache.getContext('2d');
-  tctx.imageSmoothingEnabled=true;
-  tctx.drawImage(tile,0,0,tile.naturalWidth,tile.naturalHeight,0,0,cache.width,cache.height);
-  tctx.globalCompositeOperation='destination-in';
-  const mask=tctx.createLinearGradient(0,0,0,overlap);
-  mask.addColorStop(0,'rgba(0,0,0,0)');
-  mask.addColorStop(1,'rgba(0,0,0,1)');
-  tctx.fillStyle=mask;tctx.fillRect(0,0,cache.width,overlap);
-  tctx.fillStyle='#000';tctx.fillRect(0,overlap,cache.width,cache.height-overlap);
-  tctx.globalCompositeOperation='source-over';
-  tile._seamlessCanvas=cache;
- }
- let y=y0+firstH-overlap,guard=0;
- while(y<H&&guard++<100){
-  ctx.drawImage(cache,0,y);
-  y+=tileH-overlap;
- }
- return true;
-}
 function drawRpgGround(ctx,W,H){
- const m=rpgSceneMetrics(W,guests.length),baseH=Math.min(H,m.baseH);
- // Always paint a continuous lawn underneath every image layer; missing/short continuation files can never expose black.
- const under=ctx.createLinearGradient(0,0,0,H);under.addColorStop(0,'#a9d16c');under.addColorStop(.55,'#b9d96f');under.addColorStop(1,'#a4c95f');ctx.fillStyle=under;ctx.fillRect(0,0,W,H);
- if(typeof gardenBackground!=='undefined'&&gardenBackground.complete&&gardenBackground.naturalWidth){
-  ctx.drawImage(gardenBackground,0,0,W,baseH);
-  if(H>baseH){
-   const first=W<=1000?portraitLawnFirst:pcLawnFirst;
-   const tile=W<=1000?portraitLawnTile:pcLawnTile;
-   const cropTop=W<=1000?62:48;
-   if(!drawLawnArtworkExtension(ctx,W,H,baseH,first,tile,cropTop)){
-    drawNaturalGrassExtension(ctx,W,H,Math.max(0,baseH-24),W<=1000?8642:2718);
-   }
-  }
-  return;
- }
- const lawn=ctx.createLinearGradient(0,0,0,H);lawn.addColorStop(0,'#9bc45e');lawn.addColorStop(.35,'#b5d96d');lawn.addColorStop(1,'#9fc65d');ctx.fillStyle=lawn;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#9bc766';ctx.fillRect(0,0,W,H);
  const grass=['#8fbd59','#9bc766','#a7ce70','#83ae50'];
- for(let y=112*m.sy;y<H;y+=54*m.sy)for(let x=0;x<W;x+=54*m.sx){ctx.fillStyle=grass[((x/54*m.sx*7+y/54*m.sy*11)%4)|0];ctx.globalAlpha=.20;ctx.fillRect(x,y,54*m.sx,54*m.sy);}
- ctx.globalAlpha=1;drawWeddingStage(ctx,W);
- for(let i=0;i<Math.floor(W*H/7800);i++){const x=(i*173+47)%W,y=410*m.sy+(i*317+83)%(Math.max(1,H-420*m.sy));pixelFlower(ctx,x,y,.72+(i%3)*.2);}
+ for(let y=0;y<H;y+=64)for(let x=0;x<W;x+=64){ctx.fillStyle=grass[((x/64*7+y/64*11)%4)|0];ctx.globalAlpha=.28;ctx.fillRect(x+((y/64)%2)*13,y,64,64);}
+ ctx.globalAlpha=1;const aisle=Math.min(460,W*.27),cx=W/2;
+ ctx.fillStyle='#b9a77a';ctx.fillRect(cx-aisle/2-10,0,aisle+20,H);ctx.fillStyle='#d8c99b';ctx.fillRect(cx-aisle/2,0,aisle,H);
+ for(let y=18;y<H;y+=48){ctx.fillStyle='rgba(255,248,220,.22)';ctx.fillRect(cx-aisle/2+12,y,aisle-24,3);}
+ for(let side=0;side<2;side++){const x=side?W-42:18;for(let y=30;y<H;y+=82){ctx.fillStyle='#477b43';ctx.fillRect(x-12,y+8,28,22);ctx.fillStyle='#65964c';ctx.fillRect(x-7,y,30,22);pixelFlower(ctx,x+8,y+4,1.2);pixelFlower(ctx,x-5,y+22,.8);}}
+ for(let i=0;i<Math.floor(W*H/12500);i++){const x=(i*173+47)%W,y=(i*317+83)%H;if(Math.abs(x-W/2)<aisle/2+18)continue;pixelFlower(ctx,x,y,.65+(i%3)*.18);}
 }
 function drawWeddingStage(ctx,W){
- const x=W/2;
- // Raised ivory dais with a layered floral arch and soft draped canopy.
- ctx.fillStyle='#b99c79';ctx.fillRect(x-225,292,450,18);ctx.fillStyle='#f8e9cb';ctx.fillRect(x-215,274,430,22);ctx.fillStyle='#fff8e9';ctx.fillRect(x-198,263,396,13);
- // Four carved columns.
- for(const sx of [-190,-145,145,190]){ctx.fillStyle='#9b765d';ctx.fillRect(x+sx-15,174,30,105);ctx.fillStyle='#fff1dc';ctx.fillRect(x+sx-11,180,22,94);ctx.fillStyle='#d8bda0';ctx.fillRect(x+sx-18,166,36,12);ctx.fillRect(x+sx-20,276,40,8);ctx.fillStyle='#fff9ec';ctx.fillRect(x+sx-5,184,5,82);}
- // Arch and curtain opening.
- ctx.fillStyle='#b27c72';ctx.fillRect(x-132,152,264,12);ctx.fillRect(x-132,152,12,112);ctx.fillRect(x+120,152,12,112);
- ctx.fillStyle='#fff1df';ctx.fillRect(x-112,168,18,95);ctx.fillRect(x+94,168,18,95);
- ctx.fillStyle='#f7ddcf';ctx.fillRect(x-94,174,12,86);ctx.fillRect(x+82,174,12,86);
- ctx.fillStyle='#f8e9d9';ctx.fillRect(x-94,168,188,10);
- // Flower garland across the arch.
- for(let i=0;i<31;i++){const px=x-145+i*9.6,py=150+Math.abs(i-15)*.24;ctx.fillStyle=i%3?'#f6b9c5':'#fff0e5';ctx.fillRect(px-5,py-7,11,10);ctx.fillStyle='#fff8d8';ctx.fillRect(px-2,py-3,5,4);}
- // Floral pots at the front corners.
- for(const sx of [-174,-132,132,174]){ctx.fillStyle='#d7b08c';ctx.fillRect(x+sx-15,254,30,20);ctx.fillStyle='#6c9849';ctx.fillRect(x+sx-19,244,38,12);for(let j=0;j<5;j++){ctx.fillStyle=j%2?'#f4b7c3':'#fff0df';ctx.fillRect(x+sx-17+j*8,236+(j%2)*-5,9,9);}}
- ctx.fillStyle='#fff7e8';ctx.fillRect(x-105,279,210,10);
-}
-function rpgDefaultGuestPosition(i,W,H,itemCount){
- const m=rpgSceneMetrics(W,itemCount),row=Math.floor(i/m.cols),col=i%m.cols;
- const inRow=Math.min(m.cols,itemCount-row*m.cols),offset=(m.cols-inRow)/2;
- const cell=W/m.cols,seed=(i*9301+49297)%233280,rand=seed/233280;
- const randY=((seed*17+7919)%233280)/233280;
- const stagger=row%2?cell*.06:-cell*.06;
- const x=Math.max(42*m.sx,Math.min(W-42*m.sx,(col+offset+.5)*cell+stagger+(rand-.5)*cell*.34));
- const y=m.startY+row*m.step+(randY-.5)*Math.min(m.step*.14,26*m.sy);
- return {x,y};
+ const x=W/2;ctx.fillStyle='#d9c9a4';ctx.fillRect(x-210,260,420,22);
+ ctx.fillStyle='#fff5df';ctx.fillRect(x-188,170,24,110);ctx.fillRect(x+164,170,24,110);
+ ctx.fillStyle='#c6b38e';ctx.fillRect(x-194,165,36,10);ctx.fillRect(x+158,165,36,10);
+ ctx.fillStyle='#6d9250';ctx.fillRect(x-170,152,340,15);for(let i=0;i<24;i++)pixelFlower(ctx,x-165+i*14,151+(i%3)*5,.9);
+ ctx.fillStyle='#e7d7b7';ctx.fillRect(x-130,282,260,18);ctx.fillStyle='#fff7e8';ctx.fillRect(x-115,270,230,12);
 }
 function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layout=true}={}){
- const ctx=canvasCtx(canvas),W=canvas.width,H=canvas.height,m=rpgSceneMetrics(W,items.length),now=performance.now();
- drawRpgGround(ctx,W,H);
- const headerH=112*m.sy;
- if(showTitle){
-  ctx.fillStyle='rgba(255,245,223,.97)';ctx.fillRect(0,0,W,headerH);
-  ctx.strokeStyle='#9a7058';ctx.lineWidth=Math.max(2,4*m.sx);ctx.strokeRect(12*m.sx,10*m.sy,W-24*m.sx,92*m.sy);
-  ctx.strokeStyle='#e0bd82';ctx.lineWidth=Math.max(1,2*m.sx);ctx.strokeRect(20*m.sx,18*m.sy,W-40*m.sx,76*m.sy);
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#57372d';
-  ctx.font='bold '+Math.max(17,34*m.sy)+'px "Gowun Dodum",sans-serif';ctx.fillText('윤성 ♥ 소미의 결혼을 축하합니다',W/2,46*m.sy);
-  ctx.font=Math.max(10,18*m.sy)+'px "Gowun Dodum",sans-serif';ctx.fillStyle='#815d48';ctx.fillText('OUR PIXEL GUESTBOOK · 2027.01.30',W/2,82*m.sy);
-  ctx.font=Math.max(18,30*m.sy)+'px serif';ctx.fillStyle='#e88a9b';ctx.fillText('♥',W/2,13*m.sy);
- }
- const groom=assetImage('couple-groom'),bride=assetImage('couple-bride'),cy=210*m.sy,ch=92*m.sy;
- if(groom?.complete&&groom.naturalWidth){const w=ch*groom.naturalWidth/groom.naturalHeight;ctx.drawImage(groom,W/2-78*m.sx-w/2,cy,w,ch);}
- if(bride?.complete&&bride.naturalWidth){const w=ch*bride.naturalWidth/bride.naturalHeight;ctx.drawImage(bride,W/2+78*m.sx-w/2,cy,w,ch);}
- ctx.textAlign='center';ctx.font='bold '+Math.max(11,19*m.sy)+'px "Gowun Dodum",sans-serif';ctx.lineWidth=Math.max(2,4*m.sy);ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
- [['신랑 윤성',W/2-78*m.sx],['신부 소미',W/2+78*m.sx]].forEach(([t,x])=>{ctx.strokeText(t,x,330*m.sy);ctx.fillText(t,x,330*m.sy);});
+ const ctx=canvasCtx(canvas),W=canvas.width,H=canvas.height;drawRpgGround(ctx,W,H);drawWeddingStage(ctx,W);
+ if(showTitle){ctx.fillStyle='rgba(34,42,58,.82)';ctx.fillRect(0,0,W,105);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff3d8';ctx.font='bold 34px "Gowun Dodum",sans-serif';ctx.fillText('윤성 ♥ 소미의 결혼식에 오신 걸 환영합니다',W/2,38);ctx.font='18px "Gowun Dodum",sans-serif';ctx.fillStyle='#f5d98d';ctx.fillText('OUR PIXEL GUESTBOOK · 2027.01.30',W/2,78);}
+ const groom=assetImage('couple-groom'),bride=assetImage('couple-bride'),cy=192,ch=92;
+ if(groom?.complete&&groom.naturalWidth){const w=ch*groom.naturalWidth/groom.naturalHeight;ctx.drawImage(groom,W/2-78-w/2,cy,w,ch);}
+ if(bride?.complete&&bride.naturalWidth){const w=ch*bride.naturalWidth/bride.naturalHeight;ctx.drawImage(bride,W/2+78-w/2,cy,w,ch);}
+ ctx.textAlign='center';ctx.font='bold 19px "Gowun Dodum",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
+ [['신랑 윤성',W/2-78],['신부 소미',W/2+78]].forEach(([t,x])=>{ctx.strokeText(t,x,300);ctx.fillText(t,x,300);});
+ const cols=Math.max(2,Math.floor(W/190)),rows=Math.max(1,Math.ceil(items.length/cols)),top=360,rowH=Math.max(150,Math.min(178,(H-top-95)/rows)),cw=W/cols,aisle=Math.min(460,W*.27),left=Math.ceil(cols/2);
  canvas._guestHitRects=[];
- const pendingBubbles=[];
- const valid=items.filter(g=>g.x!==null&&g.x!==undefined&&g.y!==null&&g.y!==undefined&&Number.isFinite(Number(g.x))&&Number.isFinite(Number(g.y)));
- const oldCluster=items.length>=5&&valid.length===items.length&&Math.max(...valid.map(g=>Number(g.y)))<.68;
- const slot=3000,visible=2500,autoIndex=items.length?Math.floor(now/slot)%items.length:-1,phase=now%slot;
  items.forEach((g,i)=>{
-  const p=rpgDefaultGuestPosition(i,W,H,items.length),useSaved=layout&&!oldCluster&&g.x!==null&&g.x!==undefined&&g.y!==null&&g.y!==undefined;
-  const bx=useSaved?Number(g.x)*W:p.x,by=useSaved?Number(g.y)*H:p.y;
-  const sw=Math.min((W<=1000?90:58)*m.sx,(W/m.cols)*.38),sh=sw*1.4;
-  // Static poster composition: character positions do not bob or wander.
-  const x=bx,y=by;
-  const selected=selectedMapGuest===i&&now-selectedMapGuestAt<2200;
-  const selectedActive=selectedMapGuest>=0&&now-selectedMapGuestAt<2200;
-  const showBubble=bubbles==='sequence'?i===active:(bubbles==='all'&&(selected||(!selectedActive&&i===autoIndex&&phase<visible)));
-  if(showBubble){
-   const fade=bubbles==='sequence'?1:(selected?Math.min(1,(now-selectedMapGuestAt)/180,(2200-(now-selectedMapGuestAt))/320):Math.min(1,phase/220,(visible-phase)/300));
-   const fontSize=Math.max(W<=1000?18:12,16*m.sy);
-   const maxBubbleW=W<=1000?W*.68:Math.min(360*m.sx,W/m.cols*1.25);
-   const bm=bubbleLayout(g.message||'',maxBubbleW,'bold '+fontSize+'px "Gowun Dodum",sans-serif');
-   const lineH=Math.max(fontSize*1.45,22*m.sy),pad=Math.max(12*m.sx,fontSize*.7);
-   const bw=bm.width,bh=bm.lines.length*lineH+pad*2;
-   const px=Math.max(6*m.sx,Math.min(W-bw-6*m.sx,x-bw/2));
-   const stageClearY=(W<=1000?330:350)*m.sy;
-   const preferredY=y-sh-22*m.sy-bh;
-   const py=Math.max(stageClearY,preferredY);
-   pendingBubbles.push({x,y,px,py,bw,bh,fade,fontSize,lineH,pad,lines:bm.lines});
+  const row=Math.floor(i/cols),col=i%cols;let cx;
+  if(col<left)cx=(col+.5)*(W/2-aisle/2)/left;else{const rc=col-left,rcount=cols-left;cx=W/2+aisle/2+(rc+.5)*(W/2-aisle/2)/rcount;}
+  const bx=(g.x!==null&&g.x!==undefined&&layout)?g.x*W:cx,by=(g.y!==null&&g.y!==undefined&&layout)?g.y*H:top+row*rowH+rowH*.48;
+  const phase=performance.now()/1000+i*1.71,x=bx+Math.sin(phase*1.8)*Math.min(5,cw*.035),y=by-Math.max(0,Math.sin(phase*1.3+i))*2.5,sw=Math.min(58,cw*.34),sh=sw*1.4;
+  if((bubbles==='sequence'&&i===active)||(bubbles==='all'&&i===selectedMapGuest)){
+   const bm=bubbleLayout(g.message||'',Math.min(230,cw-10),'bold 15px "Gowun Dodum",sans-serif'),bw=bm.width,bh=bm.lines.length*21+22,px=x-bw/2,py=y-sh-34-bh;
+   ctx.fillStyle='#24251f';ctx.fillRect(px+4,py+4,bw,bh);ctx.fillStyle='#fffdf8';ctx.strokeStyle='#34382f';ctx.lineWidth=3;ctx.fillRect(px,py,bw,bh);ctx.strokeRect(px,py,bw,bh);
+   ctx.beginPath();ctx.moveTo(x-7,py+bh-1);ctx.lineTo(x+8,py+bh-1);ctx.lineTo(x,py+bh+10);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 15px "Gowun Dodum",sans-serif';ctx.fillStyle='#25232a';bm.lines.forEach((line,j)=>ctx.fillText(line,x,py+13+j*21,bw-12));
   }
-  ctx.fillStyle='rgba(43,59,36,.25)';ctx.fillRect(x-sw*.34,y+5*m.sy,sw*.68,6*m.sy);
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x-sw/2,y-sh+Math.abs(Math.sin(motion*2))*.9*m.sy);drawSprite(ctx,0,0,sw/200,g.avatar);ctx.restore();
-  ctx.font='bold '+Math.max(W<=1000?16:10,17*m.sy)+'px "Gowun Dodum",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=Math.max(2,4*m.sy);ctx.lineJoin='round';ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
-  const name=String(g.name||'하객').slice(0,12);ctx.strokeText(name,x,y+9*m.sy,W/m.cols-8*m.sx);ctx.fillText(name,x,y+9*m.sy,W/m.cols-8*m.sx);
-  canvas._guestHitRects.push({index:i,x,y,w:Math.max(58*m.sx,W/m.cols*.65),h:sh+28*m.sy});
+  ctx.fillStyle='rgba(43,59,36,.25)';ctx.fillRect(x-sw*.34,y+5,sw*.68,6);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x-sw/2,y-sh+Math.abs(Math.sin(phase*2))*.9);drawSprite(ctx,0,0,sw/200,g.avatar);ctx.restore();
+  ctx.font='bold 17px "Gowun Dodum",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
+  const name=String(g.name||'하객').slice(0,12);ctx.strokeText(name,x,y+9,cw-8);ctx.fillText(name,x,y+9,cw-8);
+  canvas._guestHitRects.push({index:i,x,y,w:Math.max(58,cw*.65),h:sh+28});
  });
- // Draw dialogue after every sprite and name so no character can cover the message.
- pendingBubbles.forEach(b=>{
-  const tailX=Math.max(14*m.sx,Math.min(b.bw-14*m.sx,b.x-b.px));
-  ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,b.fade));
-  ctx.fillStyle='rgba(56,39,31,.18)';ctx.fillRect(b.px+4*m.sx,b.py+4*m.sy,b.bw,b.bh);
-  ctx.fillStyle='#fffaf0';ctx.strokeStyle='#795b49';ctx.lineWidth=Math.max(1.5,2.5*m.sx);
-  ctx.beginPath();ctx.moveTo(b.px+tailX-8*m.sx,b.py+b.bh-2*m.sy);ctx.lineTo(b.px+tailX+8*m.sx,b.py+b.bh-2*m.sy);ctx.lineTo(b.x,b.py+b.bh+11*m.sy);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillRect(b.px,b.py,b.bw,b.bh);ctx.strokeRect(b.px,b.py,b.bw,b.bh);
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+b.fontSize+'px "Gowun Dodum",sans-serif';ctx.fillStyle='#49352c';
-  b.lines.forEach((line,j)=>ctx.fillText(line,b.px+b.bw/2,b.py+b.pad+b.lineH*(j+.5),b.bw-2*b.pad));
-  ctx.restore();
- });
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff8e8';ctx.font='bold '+Math.max(12,20*m.sy)+'px "Gowun Dodum",sans-serif';ctx.fillText(items.length+'명의 하객이 축하를 전합니다',W/2,H-36*m.sy);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff8e8';ctx.font='bold 20px "Gowun Dodum",sans-serif';ctx.fillText(items.length+'명의 하객이 축하를 전합니다',W/2,H-36);
 }
 function drawScene(canvas,items,opts={}){if(!canvas)return;fitSceneCanvasHeight(canvas,items.length);drawRpgScene(canvas,items,opts);}
 function wrapText(ctx,text,max){const out=[];let line='';for(const ch of text){if(ch==='\n'){out.push(line);line='';continue}const test=line+ch;if(ctx.measureText(test).width>max&&line){out.push(line);line=ch}else line=test}if(line||!out.length)out.push(line);return out}
@@ -809,15 +693,14 @@ function updateAdminDashboard(){
  const st=$('layoutState');if(st)st.textContent='배치 상태: '+(layoutDirty?'저장되지 않은 변경':'저장됨');
 }
 function ensureMissingPositions(){
- const c=$('wallCanvas');fitSceneCanvasHeight(c,guests.length);let changed=false;
- guests=guests.map((g,i)=>{if(Number.isFinite(Number(g.x))&&g.x!==null&&Number.isFinite(Number(g.y))&&g.y!==null)return g;const p=rpgDefaultGuestPosition(i,c.width,c.height,guests.length);changed=true;return {...g,x:p.x/c.width,y:p.y/c.height};});
+ const c=$('wallCanvas'),cols=Math.max(2,Math.floor(c.width/190)),rows=Math.max(1,Math.ceil(guests.length/cols));
+ fitSceneCanvasHeight(c,guests.length);
+ const top=360,rowH=178;
+ let changed=false;
+ guests=guests.map((g,i)=>{if(Number.isFinite(Number(g.x))&&g.x!==null&&Number.isFinite(Number(g.y))&&g.y!==null)return g;const row=Math.floor(i/cols),y=(top+row*rowH)/c.height;changed=true;return {...g,x:(i%cols+.5)/cols,y};});
  if(changed)markLayoutDirty();
 }
-function arrange(){
- const c=$('wallCanvas');fitSceneCanvasHeight(c,guests.length);
- guests=guests.map((g,i)=>{const p=rpgDefaultGuestPosition(i,c.width,c.height,guests.length);return {...g,x:p.x/c.width,y:p.y/c.height};});
- markLayoutDirty();drawScene(c,guests,{bubbles:'all'});renderAdminList();updateAdminDashboard();
-}
+function arrange(){const c=$('wallCanvas'),cols=Math.max(2,Math.floor(c.width/190)),rows=Math.ceil(guests.length/cols),cellX=1/cols,top=360,rowH=178;fitSceneCanvasHeight(c,guests.length);guests=guests.map((g,i)=>{const row=Math.floor(i/cols),y=(top+row*rowH)/c.height;return {...g,x:(i%cols+.5)*cellX,y}});markLayoutDirty();drawScene(c,guests,{bubbles:'all'});renderAdminList();updateAdminDashboard()}
 function visibleGuests(){const q=($('guestSearch')?.value||'').trim().toLocaleLowerCase();let list=guests.filter(g=>!q||`${g.name||''} ${g.message||''}`.toLocaleLowerCase().includes(q));const sort=$('guestSort')?.value||'created_asc';list.sort((a,b)=>sort==='created_desc'?new Date(b.created_at||0)-new Date(a.created_at||0):sort==='name_asc'?(a.name||'').localeCompare(b.name||'','ko'):new Date(a.created_at||0)-new Date(b.created_at||0));return list}
 function renderAdminList(){const root=$('adminGuestList');if(!root)return;root.replaceChildren();const shown=visibleGuests();shown.forEach(g=>{const i=guests.findIndex(x=>x.id===g.id);const row=document.createElement('div');row.className='listitem';const label=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=selectedGuestIds.has(String(g.id));cb.setAttribute('aria-label',`${g.name} 선택`);cb.onchange=()=>{if(cb.checked)selectedGuestIds.add(String(g.id));else selectedGuestIds.delete(String(g.id));updateSelectionStatus()};const desc=document.createElement('span');desc.className='guestlabel';desc.textContent=`${i+1}. ${g.name}`;const time=document.createElement('small');time.className='smallmeta';time.textContent=g.created_at?new Date(g.created_at).toLocaleString('ko-KR'):'등록 시간 없음';desc.append(document.createElement('br'),time);desc.title=g.message||'';label.append(cb,desc);const btns=document.createElement('div');btns.className='miniBtns';[['↑',-1],['↓',1]].forEach(([txt,delta])=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=delta<0?'목록 순서 위로':'목록 순서 아래로';b.onclick=()=>{const j=i+delta;if(j<0||j>=guests.length)return;[guests[i],guests[j]]=[guests[j],guests[i]];markLayoutDirty();drawScene($('wallCanvas'),guests,{bubbles:'all'});renderAdminList()};btns.append(b)});const del=document.createElement('button');del.type='button';del.textContent='삭제';del.className='pink';del.title='이 메시지 삭제';del.onclick=async()=>{if(!admin||!db){toast('관리자 로그인 후 이용해주세요.');return}if(!confirm(`'${g.name}'님의 축하 메시지를 삭제할까요? 삭제 후 복구할 수 없습니다.\n\n${g.message}`))return;del.disabled=true;const {error}=await db.from('wedding_guests').delete().eq('id',g.id);if(error){del.disabled=false;toast('삭제 실패: 관리자 권한 또는 Supabase 정책을 확인해주세요.');console.error(error);return}guests=guests.filter(item=>item.id!==g.id);selectedGuestIds.delete(String(g.id));renderWall();drawScene($('wallCanvas'),guests,{bubbles:'all'});drawScene($('movieStage'),guests,{bubbles:'all'});renderAdminList();updateAdminDashboard();toast('메시지를 삭제했습니다. 다른 접속자 화면에도 반영됩니다.');};btns.append(del);row.append(label,btns);root.append(row)});updateSelectionStatus();updateAdminDashboard()}
 function updateSelectionStatus(){const el=$('selectionStatus');if(el)el.textContent=`선택된 하객: ${selectedGuestIds.size}명`}
@@ -832,7 +715,6 @@ function ensurePortraitViewer(){
  viewerOverlay.innerHTML='<button type="button" id="closeMobileViewer" aria-label="전체 화면 닫기">× 닫기</button><div class="mobile-viewer-scroll"><canvas id="mobileGuestbookPoster" aria-label="전체 하객 방명록"></canvas></div>';
  document.body.append(viewerOverlay);
  viewerCanvas=$('mobileGuestbookPoster');
- viewerCanvas.addEventListener('click',e=>selectGuestAtCanvas(viewerCanvas,e));
  $('closeMobileViewer').addEventListener('click',closePortraitViewer);
  viewerOverlay.addEventListener('click',e=>{if(e.target===viewerOverlay)closePortraitViewer()});
 }
@@ -840,7 +722,7 @@ function ensurePortraitViewer(){
 let viewerAnimationToken=0,viewerRaf=0,viewerStartedAt=0;
 const portraitMotion={cols:2,cellW:380,headerH:360,footerH:120};
 function portraitRowMetrics(row){return {height:178,avatarOffset:0};}
-function portraitCanvasSize(){const rows=Math.max(1,Math.ceil(guests.length/3));return {width:760,height:Math.max(1250,440+rows*178+150)};}
+function portraitCanvasSize(){const rows=Math.max(1,Math.ceil(guests.length/4));return {width:760,height:Math.max(1250,440+rows*178+150)};}
 function blendGardenIntoLawn(ctx,W,H,sceneH){
  // Cross-fade the bottom of the illustrated garden into the extended lawn.
  // The long gradient removes the hard horizontal cut without repeating or stretching the garden.
@@ -965,7 +847,7 @@ function selectGuestAtCanvas(canvas,event){
  const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width*canvas.width,y=(event.clientY-rect.top)/rect.height*canvas.height;
  const hits=canvas._guestHitRects||[];let best=null,dist=Infinity;
  for(const h of hits){const dx=x-h.x,dy=y-(h.y-h.h*.35),d=dx*dx+dy*dy;if(Math.abs(dx)<h.w*.65&&Math.abs(dy)<h.h*.8&&d<dist){best=h;dist=d;}}
- if(best){selectedMapGuest=best.index;selectedMapGuestAt=performance.now();if(canvas===viewerCanvas)drawRpgScene(canvas,guests,{bubbles:'all'});else drawScene(canvas,guests,{bubbles:'all'});}
+ if(best){selectedMapGuest=best.index;if(canvas===viewerCanvas)drawRpgScene(canvas,guests,{bubbles:'all'});else drawScene(canvas,guests,{bubbles:'all'});}
 }
 $('movieStage').addEventListener('click',e=>selectGuestAtCanvas(e.currentTarget,e));
 $('publicMapCanvas')?.addEventListener('click',e=>selectGuestAtCanvas(e.currentTarget,e));
@@ -999,12 +881,12 @@ $('guestForm').onsubmit=async e=>{e.preventDefault();if(!submissionsOpen){toast(
 $('resetAvatar')?.addEventListener('click',()=>{state.hairId='wave_dark';state.expressionId='smile';state.outfitId='navy_suit';state.accessoryId='none';renderAllOptions();drawPreview()});
 $('loginBtn').onclick=async()=>{if(!db){toast('Supabase 설정을 먼저 완료해주세요.');return}const {error}=await db.auth.signInWithPassword({email:$('adminEmail').value,password:$('adminPassword').value});if(error){toast('로그인 실패: 계정을 확인해주세요.');return}const {data}=await db.from('wedding_admins').select('user_id').eq('user_id',(await db.auth.getUser()).data.user.id).maybeSingle();if(!data){await db.auth.signOut();toast('이 계정은 관리자 권한이 없습니다.');return}admin=true;$('adminLogin').classList.add('hidden');$('adminControls').classList.remove('hidden');$('exportControls').classList.remove('hidden');$('export').querySelector('.panel').classList.remove('viewer-mode');toast('관리자 로그인 완료');drawScene($('wallCanvas'),guests,{bubbles:'all'});renderAdminList();updateAdminDashboard()};
 $('logoutBtn').onclick=async()=>{await db?.auth.signOut();admin=false;$('adminLogin').classList.remove('hidden');$('adminControls').classList.add('hidden');$('exportControls').classList.add('hidden');$('export').querySelector('.panel').classList.add('viewer-mode');toast('로그아웃했습니다.')};
-$('autoArrange').onclick=()=>{arrange();toast('정원에 자유 배치했습니다. 단상 영역은 비워뒀어요.')};
+$('autoArrange').onclick=()=>{arrange();toast('자동 정렬 완료')};
 $('toggleDrag').onclick=()=>{dragEnabled=!dragEnabled;$('toggleDrag').textContent=dragEnabled?'직접 배치 끄기':'직접 배치 켜기';$('wallCanvas').style.cursor=dragEnabled?'grab':'default';toast(dragEnabled?'캔버스에서 캐릭터를 드래그하세요.':'직접 배치가 꺼졌습니다.')};
 let dragTarget=null;
-$('wallCanvas').addEventListener('pointerdown',e=>{if(!admin||!dragEnabled)return;const c=e.currentTarget,r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.width,y=(e.clientY-r.top)/r.height*c.height;let best=-1,dist=Infinity;(c._guestHitRects||[]).forEach(h=>{const dx=x-h.x,dy=y-(h.y-h.h*.35),d=dx*dx+dy*dy;if(Math.abs(dx)<h.w*.7&&Math.abs(dy)<h.h*.9&&d<dist){dist=d;best=h.index}});if(best>=0){dragTarget=best;c.setPointerCapture(e.pointerId)}});
-$('wallCanvas').addEventListener('pointermove',e=>{if(dragTarget===null)return;const c=e.currentTarget,r=c.getBoundingClientRect(),W=c.width,H=c.height;let nx=Math.max(.04,Math.min(.96,(e.clientX-r.left)/r.width)),ny=Math.max(.04,Math.min(.97,(e.clientY-r.top)/r.height));const sx=W/1280,sy=(W>1000?W*.66:W)/1280;if(Math.abs(nx*W-W/2)<430*sx&&ny*H<430*sy)ny=430*sy/H;guests[dragTarget].x=nx;guests[dragTarget].y=ny;markLayoutDirty();drawScene(c,guests,{bubbles:'all'});updateAdminDashboard()});
-const finishGuestDrag=()=>{dragTarget=null};$('wallCanvas').addEventListener('pointerup',finishGuestDrag);$('wallCanvas').addEventListener('pointercancel',finishGuestDrag);
+$('wallCanvas').addEventListener('pointerdown',e=>{if(!admin||!dragEnabled)return;const c=e.currentTarget,r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.width,y=(e.clientY-r.top)/r.height*c.height;let best=-1,dist=1e9;guests.forEach((g,i)=>{const gx=g.x!=null?g.x*c.width:((i%Math.max(1,Math.floor(c.width/145))+.5)/Math.max(1,Math.floor(c.width/145))*c.width),gy=g.y!=null?g.y*c.height:(.19*c.height+Math.floor(i/Math.max(1,Math.floor(c.width/145)))*100);const d=(gx-x)**2+(gy-y)**2;if(d<dist){dist=d;best=i}});if(best>=0){dragTarget=best;c.setPointerCapture(e.pointerId)}});
+$('wallCanvas').addEventListener('pointermove',e=>{if(dragTarget===null)return;const c=e.currentTarget,r=c.getBoundingClientRect();guests[dragTarget].x=(e.clientX-r.left)/r.width;guests[dragTarget].y=(e.clientY-r.top)/r.height;markLayoutDirty();drawScene(c,guests,{bubbles:'all'});updateAdminDashboard()});
+$('wallCanvas').addEventListener('pointerup',()=>{dragTarget=null});
 $('saveLayout').onclick=async()=>{if(!admin||!db){toast('관리자 로그인 후 이용해주세요.');return}ensureMissingPositions();for(const g of guests){const {error}=await db.from('wedding_guests').update({x:g.x,y:g.y}).eq('id',g.id);if(error){toast('배치 저장 실패: 관리자 정책을 확인해주세요.');console.error(error);return}}layoutDirty=false;updateAdminDashboard();toast('현재 배치를 저장했습니다. 자동 정렬하지 않았습니다.')};
 $('guestSearch').addEventListener('input',renderAdminList);$('guestSort').addEventListener('change',renderAdminList);
 $('refreshAdmin').onclick=async()=>{await loadGuests();renderAdminList();toast('하객 데이터를 새로고침했습니다.')};
@@ -1012,7 +894,7 @@ $('selectVisible').onclick=()=>{visibleGuests().forEach(g=>selectedGuestIds.add(
 $('clearSelection').onclick=()=>{selectedGuestIds.clear();renderAdminList()};
 $('bulkDelete').onclick=async()=>{if(!admin||!db){toast('관리자 로그인 후 이용해주세요.');return}const ids=[...selectedGuestIds];if(!ids.length){toast('삭제할 하객을 선택해주세요.');return}if(!confirm(`선택한 ${ids.length}명의 하객 메시지를 삭제할까요? 이 작업은 되돌릴 수 없습니다.`))return;for(const id of ids){const {error}=await db.from('wedding_guests').delete().eq('id',id);if(error){toast('일부 삭제에 실패했습니다. 관리자 권한을 확인해주세요.');console.error(error);await loadGuests();return}}guests=guests.filter(g=>!selectedGuestIds.has(String(g.id)));selectedGuestIds.clear();renderWall();drawScene($('wallCanvas'),guests,{bubbles:'all'});drawScene($('movieStage'),guests,{bubbles:'all'});renderAdminList();toast(`${ids.length}개 항목을 삭제했습니다.`)};
 $('exportCsv').onclick=()=>{if(!admin){toast('관리자 로그인 후 이용해주세요.');return}saveCsv()};
-$('resetLayout').onclick=async()=>{if(!admin)return;if(!confirm('모든 하객을 단상과 겹치지 않도록 정원에 자유 배치하고 저장할까요?'))return;arrange();$('saveLayout').click()};
+$('resetLayout').onclick=async()=>{if(!admin)return;if(!confirm('모든 하객의 현재 위치를 자동 오와열로 바꾸고 저장할까요?'))return;arrange();$('saveLayout').click()};
 $('closeSubmissions').onclick=async()=>{if(!db){toast('데이터베이스 연결이 필요합니다.');return}submissionsOpen=!submissionsOpen;const {error}=await db.from('wedding_settings').upsert({id:1,submissions_open:submissionsOpen});if(error){submissionsOpen=!submissionsOpen;toast('설정 저장 실패');return}$('subStatus').textContent='참여 상태: '+(submissionsOpen?'열림':'마감');toast(submissionsOpen?'참여를 다시 열었습니다.':'참여를 마감했습니다.')};
 $('exportPng').onclick=()=>{if(!admin){toast('관리자 로그인 후 이용할 수 있습니다.');return}drawScene($('movieStage'),guests,{bubbles:'all'});$('movieStage').toBlob(blob=>{if(!blob){toast('이미지 저장 실패');return}downloadBlob(blob,'pixel-wedding-guestbook.png')})};
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -1038,12 +920,10 @@ $('fullscreenStage').onclick=async()=>{if(!admin){toast('관리자 로그인 후
 renderAllOptions();drawPreview();
 $('exportControls').classList.add('hidden');$('export').querySelector('.panel').classList.add('viewer-mode');
 // Continuous animation loop keeps the wedding couple and guest sprites moving on the canvases.
-let lastPublicMapFrame=0;
 function animateScenes(){
- const wall=$('wallCanvas'),stage=$('movieStage'),publicMap=$('publicMapCanvas');
+ const wall=$('wallCanvas'),stage=$('movieStage');
  if(wall && !$('admin').classList.contains('hidden') && dragTarget===null && $('admin').classList.contains('active') && admin){drawScene(wall,guests,{bubbles:'all'});}
  if(stage && $('export').classList.contains('active') && !(recorder&&recorder.state==='recording')){drawScene(stage,guests,{bubbles:'all'});}
- if(publicMap && $('wall').classList.contains('active') && performance.now()-lastPublicMapFrame>100){lastPublicMapFrame=performance.now();drawScene(publicMap,guests,{bubbles:'all'});}
  requestAnimationFrame(animateScenes);
 }
 requestAnimationFrame(animateScenes);
