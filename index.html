@@ -706,7 +706,7 @@ function drawScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layout=t
   const x=baseX+moveX, y=baseY+moveY;
   const showBubble=bubbles==='all'||(bubbles==='sequence'&&i===active);
   if(showBubble){
-   const maxW=Math.min(cellW-12,200),layoutBubble=bubbleLayout(g.message||'',maxW),lines=layoutBubble.lines,bw=layoutBubble.width,bh=layoutBubble.height,topY=y-112-bh;
+   const maxW=Math.min(cellW-12,200),layoutBubble=bubbleLayout(g.message||'',maxW),lines=layoutBubble.lines,bw=layoutBubble.width,bh=layoutBubble.height,topY=y-22-bh;
    // Match the HTML preview and guest wall: warm white fill, dark 2px outline, offset shadow and lower-left tail.
    ctx.fillStyle='#34382f';ctx.fillRect(x-bw/2+4,topY+4,bw,bh);
    ctx.fillStyle='#34382f';ctx.beginPath();ctx.moveTo(x-bw/2+17,topY+bh-2);ctx.lineTo(x-bw/2+32,topY+bh-2);ctx.lineTo(x-bw/2+23,topY+bh+8);ctx.closePath();ctx.fill();
@@ -716,7 +716,7 @@ function drawScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layout=t
   }
   // Small alternating lean creates a pixel-art walking rhythm without adding text/icons.
   ctx.save();
-  ctx.translate(x,y+30);
+  ctx.translate(x,y+110);
   ctx.rotate(walkLean);
   drawSprite(ctx,-42, -72,0.42,g.avatar);
   ctx.restore();
@@ -727,8 +727,8 @@ function drawScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layout=t
   ctx.font='bold 22px "Gowun Dodum",sans-serif';
   const nameLines=wrapText(ctx,String(g.name||'하객'),nameMax);
   ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#fff8ec';ctx.fillStyle='#573047';
-  if(nameLines.length===1){ctx.strokeText(nameLines[0],x,y+91,nameMax);ctx.fillText(nameLines[0],x,y+91,nameMax)}
-  else {ctx.font='bold 19px "Gowun Dodum",sans-serif';nameLines.slice(0,2).forEach((line,j)=>{ctx.strokeText(line,x,y+84+j*20,nameMax);ctx.fillText(line,x,y+84+j*20,nameMax)})}
+  if(nameLines.length===1){ctx.strokeText(nameLines[0],x,y+171,nameMax);ctx.fillText(nameLines[0],x,y+171,nameMax)}
+  else {ctx.font='bold 19px "Gowun Dodum",sans-serif';nameLines.slice(0,2).forEach((line,j)=>{ctx.strokeText(line,x,y+164+j*20,nameMax);ctx.fillText(line,x,y+164+j*20,nameMax)})}
   ctx.restore();
  });
  if(showTitle){ctx.fillStyle='#30332d';ctx.textAlign='center';ctx.font='16px "Gowun Dodum",sans-serif';ctx.fillText(`${items.length}명의 마음이 함께합니다`,W/2,H-22)}
