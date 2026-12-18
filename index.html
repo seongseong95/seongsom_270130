@@ -651,6 +651,15 @@ function drawWeddingStage(ctx,W){
  ctx.fillStyle='#6d9250';ctx.fillRect(x-170,152,340,15);for(let i=0;i<24;i++)pixelFlower(ctx,x-165+i*14,151+(i%3)*5,.9);
  ctx.fillStyle='#e7d7b7';ctx.fillRect(x-130,282,260,18);ctx.fillStyle='#fff7e8';ctx.fillRect(x-115,270,230,12);
 }
+function rpgDefaultGuestPosition(i,W,H,itemCount){
+ const cols=Math.max(2,Math.floor(W/190)),rows=Math.max(1,Math.ceil(itemCount/cols));
+ const row=Math.floor(i/cols),col=i%cols,aisle=Math.min(460,W*.27),left=Math.ceil(cols/2);
+ let x;
+ if(col<left)x=(col+.5)*(W/2-aisle/2)/left;
+ else{const rc=col-left,rcount=cols-left;x=W/2+aisle/2+(rc+.5)*(W/2-aisle/2)/rcount;}
+ const top=360,rowH=Math.max(150,Math.min(178,(H-top-95)/rows));
+ return {x,y:top+row*rowH+rowH*.48};
+}
 function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layout=true}={}){
  const ctx=canvasCtx(canvas),W=canvas.width,H=canvas.height;drawRpgGround(ctx,W,H);drawWeddingStage(ctx,W);
  if(showTitle){ctx.fillStyle='rgba(34,42,58,.82)';ctx.fillRect(0,0,W,105);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff3d8';ctx.font='bold 34px "Gowun Dodum",sans-serif';ctx.fillText('윤성 ♥ 소미의 결혼식에 오신 걸 환영합니다',W/2,38);ctx.font='18px "Gowun Dodum",sans-serif';ctx.fillStyle='#f5d98d';ctx.fillText('OUR PIXEL GUESTBOOK · 2027.01.30',W/2,78);}
@@ -659,12 +668,11 @@ function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layou
  if(bride?.complete&&bride.naturalWidth){const w=ch*bride.naturalWidth/bride.naturalHeight;ctx.drawImage(bride,W/2+78-w/2,cy,w,ch);}
  ctx.textAlign='center';ctx.font='bold 19px "Gowun Dodum",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
  [['신랑 윤성',W/2-78],['신부 소미',W/2+78]].forEach(([t,x])=>{ctx.strokeText(t,x,300);ctx.fillText(t,x,300);});
- const cols=Math.max(2,Math.floor(W/190)),rows=Math.max(1,Math.ceil(items.length/cols)),top=360,rowH=Math.max(150,Math.min(178,(H-top-95)/rows)),cw=W/cols,aisle=Math.min(460,W*.27),left=Math.ceil(cols/2);
+ const cols=Math.max(2,Math.floor(W/190)),cw=W/cols;
  canvas._guestHitRects=[];
  items.forEach((g,i)=>{
-  const row=Math.floor(i/cols),col=i%cols;let cx;
-  if(col<left)cx=(col+.5)*(W/2-aisle/2)/left;else{const rc=col-left,rcount=cols-left;cx=W/2+aisle/2+(rc+.5)*(W/2-aisle/2)/rcount;}
-  const bx=(g.x!==null&&g.x!==undefined&&layout)?g.x*W:cx,by=(g.y!==null&&g.y!==undefined&&layout)?g.y*H:top+row*rowH+rowH*.48;
+  const defaultPos=rpgDefaultGuestPosition(i,W,H,items.length);
+  const bx=(g.x!==null&&g.x!==undefined&&layout)?g.x*W:defaultPos.x,by=(g.y!==null&&g.y!==undefined&&layout)?g.y*H:defaultPos.y;
   const phase=performance.now()/1000+i*1.71,x=bx+Math.sin(phase*1.8)*Math.min(5,cw*.035),y=by-Math.max(0,Math.sin(phase*1.3+i))*2.5,sw=Math.min(58,cw*.34),sh=sw*1.4;
   if((bubbles==='sequence'&&i===active)||(bubbles==='all'&&i===selectedMapGuest)){
    const bm=bubbleLayout(g.message||'',Math.min(230,cw-10),'bold 15px "Gowun Dodum",sans-serif'),bw=bm.width,bh=bm.lines.length*21+22,px=x-bw/2,py=y-sh-34-bh;
@@ -693,14 +701,15 @@ function updateAdminDashboard(){
  const st=$('layoutState');if(st)st.textContent='배치 상태: '+(layoutDirty?'저장되지 않은 변경':'저장됨');
 }
 function ensureMissingPositions(){
- const c=$('wallCanvas'),cols=Math.max(2,Math.floor(c.width/190)),rows=Math.max(1,Math.ceil(guests.length/cols));
- fitSceneCanvasHeight(c,guests.length);
- const top=360,rowH=178;
- let changed=false;
- guests=guests.map((g,i)=>{if(Number.isFinite(Number(g.x))&&g.x!==null&&Number.isFinite(Number(g.y))&&g.y!==null)return g;const row=Math.floor(i/cols),y=(top+row*rowH)/c.height;changed=true;return {...g,x:(i%cols+.5)/cols,y};});
+ const c=$('wallCanvas');fitSceneCanvasHeight(c,guests.length);let changed=false;
+ guests=guests.map((g,i)=>{if(Number.isFinite(Number(g.x))&&g.x!==null&&Number.isFinite(Number(g.y))&&g.y!==null)return g;const p=rpgDefaultGuestPosition(i,c.width,c.height,guests.length);changed=true;return {...g,x:p.x/c.width,y:p.y/c.height};});
  if(changed)markLayoutDirty();
 }
-function arrange(){const c=$('wallCanvas'),cols=Math.max(2,Math.floor(c.width/190)),rows=Math.ceil(guests.length/cols),cellX=1/cols,top=360,rowH=178;fitSceneCanvasHeight(c,guests.length);guests=guests.map((g,i)=>{const row=Math.floor(i/cols),y=(top+row*rowH)/c.height;return {...g,x:(i%cols+.5)*cellX,y}});markLayoutDirty();drawScene(c,guests,{bubbles:'all'});renderAdminList();updateAdminDashboard()}
+function arrange(){
+ const c=$('wallCanvas');fitSceneCanvasHeight(c,guests.length);
+ guests=guests.map((g,i)=>{const p=rpgDefaultGuestPosition(i,c.width,c.height,guests.length);return {...g,x:p.x/c.width,y:p.y/c.height};});
+ markLayoutDirty();drawScene(c,guests,{bubbles:'all'});renderAdminList();updateAdminDashboard();
+}
 function visibleGuests(){const q=($('guestSearch')?.value||'').trim().toLocaleLowerCase();let list=guests.filter(g=>!q||`${g.name||''} ${g.message||''}`.toLocaleLowerCase().includes(q));const sort=$('guestSort')?.value||'created_asc';list.sort((a,b)=>sort==='created_desc'?new Date(b.created_at||0)-new Date(a.created_at||0):sort==='name_asc'?(a.name||'').localeCompare(b.name||'','ko'):new Date(a.created_at||0)-new Date(b.created_at||0));return list}
 function renderAdminList(){const root=$('adminGuestList');if(!root)return;root.replaceChildren();const shown=visibleGuests();shown.forEach(g=>{const i=guests.findIndex(x=>x.id===g.id);const row=document.createElement('div');row.className='listitem';const label=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=selectedGuestIds.has(String(g.id));cb.setAttribute('aria-label',`${g.name} 선택`);cb.onchange=()=>{if(cb.checked)selectedGuestIds.add(String(g.id));else selectedGuestIds.delete(String(g.id));updateSelectionStatus()};const desc=document.createElement('span');desc.className='guestlabel';desc.textContent=`${i+1}. ${g.name}`;const time=document.createElement('small');time.className='smallmeta';time.textContent=g.created_at?new Date(g.created_at).toLocaleString('ko-KR'):'등록 시간 없음';desc.append(document.createElement('br'),time);desc.title=g.message||'';label.append(cb,desc);const btns=document.createElement('div');btns.className='miniBtns';[['↑',-1],['↓',1]].forEach(([txt,delta])=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=delta<0?'목록 순서 위로':'목록 순서 아래로';b.onclick=()=>{const j=i+delta;if(j<0||j>=guests.length)return;[guests[i],guests[j]]=[guests[j],guests[i]];markLayoutDirty();drawScene($('wallCanvas'),guests,{bubbles:'all'});renderAdminList()};btns.append(b)});const del=document.createElement('button');del.type='button';del.textContent='삭제';del.className='pink';del.title='이 메시지 삭제';del.onclick=async()=>{if(!admin||!db){toast('관리자 로그인 후 이용해주세요.');return}if(!confirm(`'${g.name}'님의 축하 메시지를 삭제할까요? 삭제 후 복구할 수 없습니다.\n\n${g.message}`))return;del.disabled=true;const {error}=await db.from('wedding_guests').delete().eq('id',g.id);if(error){del.disabled=false;toast('삭제 실패: 관리자 권한 또는 Supabase 정책을 확인해주세요.');console.error(error);return}guests=guests.filter(item=>item.id!==g.id);selectedGuestIds.delete(String(g.id));renderWall();drawScene($('wallCanvas'),guests,{bubbles:'all'});drawScene($('movieStage'),guests,{bubbles:'all'});renderAdminList();updateAdminDashboard();toast('메시지를 삭제했습니다. 다른 접속자 화면에도 반영됩니다.');};btns.append(del);row.append(label,btns);root.append(row)});updateSelectionStatus();updateAdminDashboard()}
 function updateSelectionStatus(){const el=$('selectionStatus');if(el)el.textContent=`선택된 하객: ${selectedGuestIds.size}명`}
@@ -885,7 +894,7 @@ $('logoutBtn').onclick=async()=>{await db?.auth.signOut();admin=false;$('adminLo
 $('autoArrange').onclick=()=>{arrange();toast('자동 정렬 완료')};
 $('toggleDrag').onclick=()=>{dragEnabled=!dragEnabled;$('toggleDrag').textContent=dragEnabled?'직접 배치 끄기':'직접 배치 켜기';$('wallCanvas').style.cursor=dragEnabled?'grab':'default';toast(dragEnabled?'캔버스에서 캐릭터를 드래그하세요.':'직접 배치가 꺼졌습니다.')};
 let dragTarget=null;
-$('wallCanvas').addEventListener('pointerdown',e=>{if(!admin||!dragEnabled)return;const c=e.currentTarget,r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.width,y=(e.clientY-r.top)/r.height*c.height;let best=-1,dist=1e9;guests.forEach((g,i)=>{const gx=g.x!=null?g.x*c.width:((i%Math.max(1,Math.floor(c.width/145))+.5)/Math.max(1,Math.floor(c.width/145))*c.width),gy=g.y!=null?g.y*c.height:(.19*c.height+Math.floor(i/Math.max(1,Math.floor(c.width/145)))*100);const d=(gx-x)**2+(gy-y)**2;if(d<dist){dist=d;best=i}});if(best>=0){dragTarget=best;c.setPointerCapture(e.pointerId)}});
+$('wallCanvas').addEventListener('pointerdown',e=>{if(!admin||!dragEnabled)return;const c=e.currentTarget,r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.width,y=(e.clientY-r.top)/r.height*c.height;let best=-1,dist=Infinity;(c._guestHitRects||[]).forEach(h=>{const dx=x-h.x,dy=y-(h.y-h.h*.35),d=dx*dx+dy*dy;if(Math.abs(dx)<h.w*.7&&Math.abs(dy)<h.h*.9&&d<dist){dist=d;best=h.index}});if(best>=0){dragTarget=best;c.setPointerCapture(e.pointerId)}});
 $('wallCanvas').addEventListener('pointermove',e=>{if(dragTarget===null)return;const c=e.currentTarget,r=c.getBoundingClientRect();guests[dragTarget].x=(e.clientX-r.left)/r.width;guests[dragTarget].y=(e.clientY-r.top)/r.height;markLayoutDirty();drawScene(c,guests,{bubbles:'all'});updateAdminDashboard()});
 $('wallCanvas').addEventListener('pointerup',()=>{dragTarget=null});
 $('saveLayout').onclick=async()=>{if(!admin||!db){toast('관리자 로그인 후 이용해주세요.');return}ensureMissingPositions();for(const g of guests){const {error}=await db.from('wedding_guests').update({x:g.x,y:g.y}).eq('id',g.id);if(error){toast('배치 저장 실패: 관리자 정책을 확인해주세요.');console.error(error);return}}layoutDirty=false;updateAdminDashboard();toast('현재 배치를 저장했습니다. 자동 정렬하지 않았습니다.')};
