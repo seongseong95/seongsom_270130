@@ -613,7 +613,7 @@ function drawPreview(){const c=$('avatarPreview');if(!c)return;const ctx=c.getCo
 function normalized(g){return {id:g.id||uid(),name:g.name||'하객',message:g.message||'',avatar:g.avatar||getAvatar(),created_at:g.created_at||new Date().toISOString(),x:g.x??null,y:g.y??null}}
 function renderWall(){const count=$('guestCount');if(count)count.textContent=`참여 ${guests.length}명`;const c=$('publicMapCanvas');if(c){const width=window.matchMedia('(max-width: 760px)').matches?760:1920;if(c.width!==width)c.width=width;drawScene(c,guests,{bubbles:'all'});}}
 function canvasCtx(c){const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;return ctx}
-const gardenBackground=new Image();gardenBackground.src=EMBEDDED_ASSETS['garden-background'];
+const gardenBackground=new Image();gardenBackground.src=EMBEDDED_ASSETS['garden-background'].replace('data:image/image/jpeg','data:image/jpeg');
 // Desktop-only continuation copied from the lower edge of the garden artwork.
 const pcLawnFirst=new Image();
 pcLawnFirst.src='./assets/embedded-061.jpg';
@@ -682,7 +682,6 @@ function rpgDefaultGuestPosition(i,W,H,itemCount){
 function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layout=true}={}){
  const ctx=canvasCtx(canvas),W=canvas.width,H=canvas.height,m=rpgSceneMetrics(W,items.length),now=performance.now();
  drawRpgGround(ctx,W,H);
- if(!(typeof gardenBackground!=='undefined'&&gardenBackground.complete&&gardenBackground.naturalWidth))drawWeddingStage(ctx,W);
  const headerH=112*m.sy;
  if(showTitle){
   ctx.fillStyle='rgba(255,245,223,.97)';ctx.fillRect(0,0,W,headerH);
