@@ -624,36 +624,36 @@ const portraitLawnFirst=new Image();
 portraitLawnFirst.src='./assets/embedded-063.jpg';
 const portraitLawnTile=new Image();
 portraitLawnTile.src='./assets/embedded-064.jpg';
-gardenBackground.onerror=()=>console.error('정원 배경 이미지 로드 실패');gardenBackground.onload=()=>{if($('movieStage'))drawScene($('movieStage'),guests,{bubbles:'all'});if(admin&&$('wallCanvas'))drawScene($('wallCanvas'),guests,{bubbles:'all'});};
-function fitSceneCanvasHeight(canvas,itemCount){
- if(!canvas)return;const cols=Math.max(2,Math.floor((canvas.width||1920)/190)),rows=Math.max(1,Math.ceil(itemCount/cols));
- const h=Math.max(1080,540+rows*178+150);if(canvas.height!==h)canvas.height=h;
+gardenBackground.onerror=()=>console.error('정원 배경 이미지 로드 실패');gardenBackground.onload=()=>{if($('movieStage'))drawScene($('movieStage'),guests,{bubbles:'all'});if($('publicMapCanvas'))drawScene($('publicMapCanvas'),guests,{bubbles:'all'});if($('wallCanvas'))drawScene($('wallCanvas'),guests,{bubbles:'all'});};
+function rpgSceneMetrics(W,itemCount){
+ const sx=W/1280,baseH=W>1000?W*.66:W,sy=baseH/1280;
+ const cols=Math.max(2,Math.floor(W/190)),rows=Math.max(1,Math.ceil(itemCount/cols));
+ const startY=560*sy,bottom=130*sy;
+ const step=rows<=4?Math.max(150*sy,(baseH-startY-bottom)/Math.max(1,rows-1)):170*sy;
+ const height=Math.max(baseH,startY+(rows-1)*step+bottom);
+ return {sx,sy,baseH,cols,rows,startY,bottom,step,height};
 }
-let selectedMapGuest=-1;
+function fitSceneCanvasHeight(canvas,itemCount){
+ if(!canvas)return;const m=rpgSceneMetrics(canvas.width||1920,itemCount);
+ if(canvas.height!==Math.ceil(m.height))canvas.height=Math.ceil(m.height);
+}
+let selectedMapGuest=-1,selectedMapGuestAt=0;
 function pixelFlower(ctx,x,y,s=1){
  ctx.fillStyle='#fff2df';for(let p=0;p<4;p++){const a=p*Math.PI/2;ctx.fillRect(Math.round(x+Math.cos(a)*4*s),Math.round(y+Math.sin(a)*4*s),4*s,4*s);}
  ctx.fillStyle='#e8b94f';ctx.fillRect(x-s,y-s,3*s,3*s);
 }
 function drawRpgGround(ctx,W,H){
+ const m=rpgSceneMetrics(W,guests.length),baseH=Math.min(H,m.baseH);
+ if(typeof gardenBackground!=='undefined'&&gardenBackground.complete&&gardenBackground.naturalWidth){
+  ctx.drawImage(gardenBackground,0,0,W,baseH);
+  if(H>baseH)drawNaturalGrassExtension(ctx,W,H,Math.max(0,baseH-24),2718);
+  return;
+ }
  const lawn=ctx.createLinearGradient(0,0,0,H);lawn.addColorStop(0,'#9bc45e');lawn.addColorStop(.35,'#b5d96d');lawn.addColorStop(1,'#9fc65d');ctx.fillStyle=lawn;ctx.fillRect(0,0,W,H);
  const grass=['#8fbd59','#9bc766','#a7ce70','#83ae50'];
- for(let y=112;y<H;y+=54)for(let x=0;x<W;x+=54){ctx.fillStyle=grass[((x/54*7+y/54*11)%4)|0];ctx.globalAlpha=.20;ctx.fillRect(x+((y/54)%2)*11,y,54,54);}
- ctx.globalAlpha=1;
- // A softly lit garden path leads to the ceremony, then fades into the guest lawn.
- const aisle=Math.min(460,W*.27),cx=W/2;ctx.fillStyle='#b8a17a';ctx.fillRect(cx-aisle/2-10,112,aisle+20,Math.min(280,H-112));ctx.fillStyle='#e0d0a6';ctx.fillRect(cx-aisle/2,112,aisle,Math.min(280,H-112));
- for(let y=125;y<390;y+=38){ctx.fillStyle='rgba(255,250,222,.28)';ctx.fillRect(cx-aisle/2+12,y,aisle-24,3);}
- // Flowering cherry trees and layered shrubs frame the lawn.
- for(let side=0;side<2;side++){
-  const sx=side?W-24:24,dir=side?-1:1;
-  for(let y=145;y<Math.min(460,H);y+=185){
-   ctx.fillStyle='#76513b';ctx.fillRect(sx-7,y+12,14,48);ctx.fillRect(sx-25,y+24,12,8);ctx.fillRect(sx+13,y+3,10,8);
-   for(let k=0;k<7;k++){const px=sx+dir*((k%3)*13-12),py=y-8+Math.floor(k/3)*13;ctx.fillStyle=['#f5b6c2','#f8c9ce','#f7d7d2'][k%3];ctx.fillRect(px-11,py-8,23,17);ctx.fillStyle='#ffe9d9';ctx.fillRect(px-4,py-3,8,7);}
-   for(let k=0;k<8;k++){const px=sx+dir*(k*9-28),py=y+45+(k%2)*8;ctx.fillStyle=k%2?'#568b43':'#6e9e4d';ctx.fillRect(px,py,22,12);}
-  }
- }
- // Tiny daisies and warm firefly lights, distributed deterministically.
- for(let i=0;i<Math.floor(W*H/7800);i++){const x=(i*173+47)%W,y=410+(i*317+83)%(Math.max(1,H-420));if(Math.abs(x-W/2)<aisle/2+18&&y<420)continue;pixelFlower(ctx,x,y,.72+(i%3)*.2);}
- for(let i=0;i<Math.max(8,Math.floor(W/95));i++){const x=(i*137+63)%W,y=138+(i%4)*17;ctx.fillStyle='rgba(255,218,102,.85)';ctx.fillRect(x,y,5,5);ctx.fillStyle='rgba(255,235,156,.22)';ctx.fillRect(x-4,y-4,13,13);}
+ for(let y=112*m.sy;y<H;y+=54*m.sy)for(let x=0;x<W;x+=54*m.sx){ctx.fillStyle=grass[((x/54*m.sx*7+y/54*m.sy*11)%4)|0];ctx.globalAlpha=.20;ctx.fillRect(x,y,54*m.sx,54*m.sy);}
+ ctx.globalAlpha=1;drawWeddingStage(ctx,W);
+ for(let i=0;i<Math.floor(W*H/7800);i++){const x=(i*173+47)%W,y=410*m.sy+(i*317+83)%(Math.max(1,H-420*m.sy));pixelFlower(ctx,x,y,.72+(i%3)*.2);}
 }
 function drawWeddingStage(ctx,W){
  const x=W/2;
@@ -673,51 +673,58 @@ function drawWeddingStage(ctx,W){
  ctx.fillStyle='#fff7e8';ctx.fillRect(x-105,279,210,10);
 }
 function rpgDefaultGuestPosition(i,W,H,itemCount){
- // Spread guests over the whole lawn with a staggered, deterministic garden layout.
- // The upper-center is reserved for the wedding stage and the couple.
- const cols=Math.max(2,Math.floor(W/190)),row=Math.floor(i/cols),col=i%cols;
- const cell=W/cols,seed=(i*9301+49297)%233280,rand=(seed/233280);
- const stagger=row%2?cell*.22:-cell*.22;
- const jitterX=(rand-.5)*cell*.42;
- const jitterY=(((i*73+19)%101)/100-.5)*34;
- const x=Math.max(54,Math.min(W-54,(col+.5)*cell+stagger+jitterX));
- const y=520+row*178+jitterY;
+ const m=rpgSceneMetrics(W,itemCount),row=Math.floor(i/m.cols),col=i%m.cols;
+ const cell=W/m.cols,seed=(i*9301+49297)%233280,rand=seed/233280;
+ const x=Math.max(42*m.sx,Math.min(W-42*m.sx,(col+.5)*cell+(rand-.5)*cell*.26));
+ const y=m.startY+row*m.step+(((i*73+19)%101)/100-.5)*18*m.sy;
  return {x,y};
 }
 function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layout=true}={}){
- const ctx=canvasCtx(canvas),W=canvas.width,H=canvas.height;drawRpgGround(ctx,W,H);drawWeddingStage(ctx,W);
- if(showTitle){ctx.fillStyle='#fff5df';ctx.fillRect(0,0,W,112);ctx.strokeStyle='#9a7058';ctx.lineWidth=4;ctx.strokeRect(12,10,W-24,92);ctx.strokeStyle='#e0bd82';ctx.lineWidth=2;ctx.strokeRect(20,18,W-40,76);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#57372d';ctx.font='bold 34px "Gowun Dodum",sans-serif';ctx.fillText('윤성 ♥ 소미의 결혼을 축하합니다',W/2,46);ctx.font='18px "Gowun Dodum",sans-serif';ctx.fillStyle='#815d48';ctx.fillText('OUR PIXEL GUESTBOOK · 2027.01.30',W/2,82);ctx.font='30px serif';ctx.fillStyle='#e88a9b';ctx.fillText('♥',W/2,13);}
- const groom=assetImage('couple-groom'),bride=assetImage('couple-bride'),cy=192,ch=92;
- if(groom?.complete&&groom.naturalWidth){const w=ch*groom.naturalWidth/groom.naturalHeight;ctx.drawImage(groom,W/2-78-w/2,cy,w,ch);}
- if(bride?.complete&&bride.naturalWidth){const w=ch*bride.naturalWidth/bride.naturalHeight;ctx.drawImage(bride,W/2+78-w/2,cy,w,ch);}
- ctx.textAlign='center';ctx.font='bold 19px "Gowun Dodum",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
- [['신랑 윤성',W/2-78],['신부 소미',W/2+78]].forEach(([t,x])=>{ctx.strokeText(t,x,300);ctx.fillText(t,x,300);});
- const cols=Math.max(2,Math.floor(W/190)),cw=W/cols;
+ const ctx=canvasCtx(canvas),W=canvas.width,H=canvas.height,m=rpgSceneMetrics(W,items.length),now=performance.now();
+ drawRpgGround(ctx,W,H);
+ if(!(typeof gardenBackground!=='undefined'&&gardenBackground.complete&&gardenBackground.naturalWidth))drawWeddingStage(ctx,W);
+ const headerH=112*m.sy;
+ if(showTitle){
+  ctx.fillStyle='rgba(255,245,223,.97)';ctx.fillRect(0,0,W,headerH);
+  ctx.strokeStyle='#9a7058';ctx.lineWidth=Math.max(2,4*m.sx);ctx.strokeRect(12*m.sx,10*m.sy,W-24*m.sx,92*m.sy);
+  ctx.strokeStyle='#e0bd82';ctx.lineWidth=Math.max(1,2*m.sx);ctx.strokeRect(20*m.sx,18*m.sy,W-40*m.sx,76*m.sy);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#57372d';
+  ctx.font='bold '+Math.max(17,34*m.sy)+'px "Gowun Dodum",sans-serif';ctx.fillText('윤성 ♥ 소미의 결혼을 축하합니다',W/2,46*m.sy);
+  ctx.font=Math.max(10,18*m.sy)+'px "Gowun Dodum",sans-serif';ctx.fillStyle='#815d48';ctx.fillText('OUR PIXEL GUESTBOOK · 2027.01.30',W/2,82*m.sy);
+  ctx.font=Math.max(18,30*m.sy)+'px serif';ctx.fillStyle='#e88a9b';ctx.fillText('♥',W/2,13*m.sy);
+ }
+ const groom=assetImage('couple-groom'),bride=assetImage('couple-bride'),cy=210*m.sy,ch=92*m.sy;
+ if(groom?.complete&&groom.naturalWidth){const w=ch*groom.naturalWidth/groom.naturalHeight;ctx.drawImage(groom,W/2-78*m.sx-w/2,cy,w,ch);}
+ if(bride?.complete&&bride.naturalWidth){const w=ch*bride.naturalWidth/bride.naturalHeight;ctx.drawImage(bride,W/2+78*m.sx-w/2,cy,w,ch);}
+ ctx.textAlign='center';ctx.font='bold '+Math.max(11,19*m.sy)+'px "Gowun Dodum",sans-serif';ctx.lineWidth=Math.max(2,4*m.sy);ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
+ [['신랑 윤성',W/2-78*m.sx],['신부 소미',W/2+78*m.sx]].forEach(([t,x])=>{ctx.strokeText(t,x,330*m.sy);ctx.fillText(t,x,330*m.sy);});
  canvas._guestHitRects=[];
+ const valid=items.filter(g=>g.x!==null&&g.x!==undefined&&g.y!==null&&g.y!==undefined&&Number.isFinite(Number(g.x))&&Number.isFinite(Number(g.y)));
+ const oldCluster=items.length>=5&&valid.length===items.length&&Math.max(...valid.map(g=>Number(g.y)))<.68;
+ const slot=1900,visible=1580,autoIndex=items.length?Math.floor(now/slot)%items.length:-1,phase=now%slot;
  items.forEach((g,i)=>{
-  const defaultPos=rpgDefaultGuestPosition(i,W,H,items.length);
-  const bx=(g.x!==null&&g.x!==undefined&&layout)?g.x*W:defaultPos.x,by=(g.y!==null&&g.y!==undefined&&layout)?g.y*H:defaultPos.y;
-  const phase=performance.now()/1000+i*1.71,x=bx+Math.sin(phase*1.8)*Math.min(5,cw*.035),y=by-Math.max(0,Math.sin(phase*1.3+i))*2.5,sw=Math.min(58,cw*.34),sh=sw*1.4;
-  const waveSize=5,waveCount=Math.max(1,Math.ceil(items.length/waveSize)),waveDuration=2800;
-  const now=performance.now(),wave=(Math.floor(now/waveDuration)%waveCount),wavePhase=now%waveDuration;
-  const animatedBubble=bubbles==='all'&&Math.floor(i/waveSize)===wave&&wavePhase<2420;
-  const selectedBubble=bubbles==='all'&&selectedMapGuest===i;
-  const showBubble=(bubbles==='sequence'&&i===active)||animatedBubble||selectedBubble;
+  const p=rpgDefaultGuestPosition(i,W,H,items.length),useSaved=layout&&!oldCluster&&g.x!==null&&g.x!==undefined&&g.y!==null&&g.y!==undefined;
+  const bx=useSaved?Number(g.x)*W:p.x,by=useSaved?Number(g.y)*H:p.y;
+  const sw=Math.min(58*m.sx,(W/m.cols)*.34),sh=sw*1.4,motion=now/1000+i*1.71;
+  const x=bx+Math.sin(motion*1.8)*Math.min(5*m.sx,sw*.08),y=by-Math.max(0,Math.sin(motion*1.3+i))*2.5*m.sy;
+  const selected=selectedMapGuest===i&&now-selectedMapGuestAt<2200;
+  const showBubble=bubbles==='sequence'?i===active:(bubbles==='all'&&(selected||(!selected&&i===autoIndex&&phase<visible)));
   if(showBubble){
-   const fade=bubbles==='sequence'?1:Math.min(1,wavePhase/260, (2420-wavePhase)/360);
-   const bm=bubbleLayout(g.message||'',Math.min(230,cw-10),'bold 15px "Gowun Dodum",sans-serif'),bw=bm.width,bh=bm.lines.length*21+22,px=Math.max(5,Math.min(W-bw-5,x-bw/2)),py=Math.max(112,y-sh-34-bh);
-   ctx.save();ctx.globalAlpha=Math.max(.0,Math.min(1,fade));ctx.translate(x,py+bh);ctx.scale(1,.96);
-   ctx.fillStyle='#4c342d';ctx.fillRect(px+4-x,4,bw,bh);ctx.fillStyle='#fffdf8';ctx.strokeStyle='#8b6550';ctx.lineWidth=3;ctx.fillRect(px-x,0,bw,bh);ctx.strokeRect(px-x,0,bw,bh);
-   ctx.beginPath();ctx.moveTo(-7,bh-1);ctx.lineTo(8,bh-1);ctx.lineTo(0,bh+10);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 15px "Gowun Dodum",sans-serif';ctx.fillStyle='#49352c';bm.lines.forEach((line,j)=>ctx.fillText(line,0,13+j*21,bw-12));ctx.restore();
+   const fade=bubbles==='sequence'?1:(selected?Math.min(1,(now-selectedMapGuestAt)/180,(2200-(now-selectedMapGuestAt))/320):Math.min(1,phase/220,(visible-phase)/300));
+   const fontSize=Math.max(10,15*m.sy),bm=bubbleLayout(g.message||'',Math.min(230*m.sx,W/m.cols*.9),'bold '+fontSize+'px "Gowun Dodum",sans-serif');
+   const bw=bm.width,bh=bm.lines.length*21*m.sy+22*m.sy,px=Math.max(5*m.sx,Math.min(W-bw-5*m.sx,x-bw/2)),py=Math.max(headerH+12*m.sy,y-sh-42*m.sy-bh);
+   ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,fade));ctx.translate(x,py+bh);ctx.scale(1,.96);
+   ctx.fillStyle='#4c342d';ctx.fillRect(px+4*m.sx-x,4*m.sy,bw,bh);ctx.fillStyle='#fffdf8';ctx.strokeStyle='#8b6550';ctx.lineWidth=Math.max(1.5,3*m.sx);ctx.fillRect(px-x,0,bw,bh);ctx.strokeRect(px-x,0,bw,bh);
+   ctx.beginPath();ctx.moveTo(-7*m.sx,bh-1);ctx.lineTo(8*m.sx,bh-1);ctx.lineTo(0,bh+10*m.sy);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+fontSize+'px "Gowun Dodum",sans-serif';ctx.fillStyle='#49352c';bm.lines.forEach((line,j)=>ctx.fillText(line,0,13*m.sy+j*21*m.sy,bw-12*m.sx));ctx.restore();
   }
-  ctx.fillStyle='rgba(43,59,36,.25)';ctx.fillRect(x-sw*.34,y+5,sw*.68,6);
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x-sw/2,y-sh+Math.abs(Math.sin(phase*2))*.9);drawSprite(ctx,0,0,sw/200,g.avatar);ctx.restore();
-  ctx.font='bold 17px "Gowun Dodum",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
-  const name=String(g.name||'하객').slice(0,12);ctx.strokeText(name,x,y+9,cw-8);ctx.fillText(name,x,y+9,cw-8);
-  canvas._guestHitRects.push({index:i,x,y,w:Math.max(58,cw*.65),h:sh+28});
+  ctx.fillStyle='rgba(43,59,36,.25)';ctx.fillRect(x-sw*.34,y+5*m.sy,sw*.68,6*m.sy);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x-sw/2,y-sh+Math.abs(Math.sin(motion*2))*.9*m.sy);drawSprite(ctx,0,0,sw/200,g.avatar);ctx.restore();
+  ctx.font='bold '+Math.max(10,17*m.sy)+'px "Gowun Dodum",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=Math.max(2,4*m.sy);ctx.lineJoin='round';ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
+  const name=String(g.name||'하객').slice(0,12);ctx.strokeText(name,x,y+9*m.sy,W/m.cols-8*m.sx);ctx.fillText(name,x,y+9*m.sy,W/m.cols-8*m.sx);
+  canvas._guestHitRects.push({index:i,x,y,w:Math.max(58*m.sx,W/m.cols*.65),h:sh+28*m.sy});
  });
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff8e8';ctx.font='bold 20px "Gowun Dodum",sans-serif';ctx.fillText(items.length+'명의 하객이 축하를 전합니다',W/2,H-36);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff8e8';ctx.font='bold '+Math.max(12,20*m.sy)+'px "Gowun Dodum",sans-serif';ctx.fillText(items.length+'명의 하객이 축하를 전합니다',W/2,H-36*m.sy);
 }
 function drawScene(canvas,items,opts={}){if(!canvas)return;fitSceneCanvasHeight(canvas,items.length);drawRpgScene(canvas,items,opts);}
 function wrapText(ctx,text,max){const out=[];let line='';for(const ch of text){if(ch==='\n'){out.push(line);line='';continue}const test=line+ch;if(ctx.measureText(test).width>max&&line){out.push(line);line=ch}else line=test}if(line||!out.length)out.push(line);return out}
@@ -888,7 +895,7 @@ function selectGuestAtCanvas(canvas,event){
  const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width*canvas.width,y=(event.clientY-rect.top)/rect.height*canvas.height;
  const hits=canvas._guestHitRects||[];let best=null,dist=Infinity;
  for(const h of hits){const dx=x-h.x,dy=y-(h.y-h.h*.35),d=dx*dx+dy*dy;if(Math.abs(dx)<h.w*.65&&Math.abs(dy)<h.h*.8&&d<dist){best=h;dist=d;}}
- if(best){selectedMapGuest=best.index;if(canvas===viewerCanvas)drawRpgScene(canvas,guests,{bubbles:'all'});else drawScene(canvas,guests,{bubbles:'all'});}
+ if(best){selectedMapGuest=best.index;selectedMapGuestAt=performance.now();if(canvas===viewerCanvas)drawRpgScene(canvas,guests,{bubbles:'all'});else drawScene(canvas,guests,{bubbles:'all'});}
 }
 $('movieStage').addEventListener('click',e=>selectGuestAtCanvas(e.currentTarget,e));
 $('publicMapCanvas')?.addEventListener('click',e=>selectGuestAtCanvas(e.currentTarget,e));
@@ -926,7 +933,7 @@ $('autoArrange').onclick=()=>{arrange();toast('정원에 자유 배치했습니�
 $('toggleDrag').onclick=()=>{dragEnabled=!dragEnabled;$('toggleDrag').textContent=dragEnabled?'직접 배치 끄기':'직접 배치 켜기';$('wallCanvas').style.cursor=dragEnabled?'grab':'default';toast(dragEnabled?'캔버스에서 캐릭터를 드래그하세요.':'직접 배치가 꺼졌습니다.')};
 let dragTarget=null;
 $('wallCanvas').addEventListener('pointerdown',e=>{if(!admin||!dragEnabled)return;const c=e.currentTarget,r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.width,y=(e.clientY-r.top)/r.height*c.height;let best=-1,dist=Infinity;(c._guestHitRects||[]).forEach(h=>{const dx=x-h.x,dy=y-(h.y-h.h*.35),d=dx*dx+dy*dy;if(Math.abs(dx)<h.w*.7&&Math.abs(dy)<h.h*.9&&d<dist){dist=d;best=h.index}});if(best>=0){dragTarget=best;c.setPointerCapture(e.pointerId)}});
-$('wallCanvas').addEventListener('pointermove',e=>{if(dragTarget===null)return;const c=e.currentTarget,r=c.getBoundingClientRect(),W=c.width,H=c.height;let nx=Math.max(.04,Math.min(.96,(e.clientX-r.left)/r.width)),ny=Math.max(.04,Math.min(.97,(e.clientY-r.top)/r.height));if(Math.abs(nx*W-W/2)<260&&ny*H<440)ny=440/H;guests[dragTarget].x=nx;guests[dragTarget].y=ny;markLayoutDirty();drawScene(c,guests,{bubbles:'all'});updateAdminDashboard()});
+$('wallCanvas').addEventListener('pointermove',e=>{if(dragTarget===null)return;const c=e.currentTarget,r=c.getBoundingClientRect(),W=c.width,H=c.height;let nx=Math.max(.04,Math.min(.96,(e.clientX-r.left)/r.width)),ny=Math.max(.04,Math.min(.97,(e.clientY-r.top)/r.height));const sx=W/1280,sy=(W>1000?W*.66:W)/1280;if(Math.abs(nx*W-W/2)<430*sx&&ny*H<430*sy)ny=430*sy/H;guests[dragTarget].x=nx;guests[dragTarget].y=ny;markLayoutDirty();drawScene(c,guests,{bubbles:'all'});updateAdminDashboard()});
 const finishGuestDrag=()=>{dragTarget=null};$('wallCanvas').addEventListener('pointerup',finishGuestDrag);$('wallCanvas').addEventListener('pointercancel',finishGuestDrag);
 $('saveLayout').onclick=async()=>{if(!admin||!db){toast('관리자 로그인 후 이용해주세요.');return}ensureMissingPositions();for(const g of guests){const {error}=await db.from('wedding_guests').update({x:g.x,y:g.y}).eq('id',g.id);if(error){toast('배치 저장 실패: 관리자 정책을 확인해주세요.');console.error(error);return}}layoutDirty=false;updateAdminDashboard();toast('현재 배치를 저장했습니다. 자동 정렬하지 않았습니다.')};
 $('guestSearch').addEventListener('input',renderAdminList);$('guestSort').addEventListener('change',renderAdminList);
