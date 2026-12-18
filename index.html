@@ -707,9 +707,9 @@ function rpgDefaultGuestPosition(i,W,H,itemCount){
  const inRow=Math.min(m.cols,itemCount-row*m.cols),offset=(m.cols-inRow)/2;
  const cell=W/m.cols,seed=(i*9301+49297)%233280,rand=seed/233280;
  const randY=((seed*17+7919)%233280)/233280;
- const stagger=row%2?cell*.035:-cell*.035;
- const x=Math.max(42*m.sx,Math.min(W-42*m.sx,(col+offset+.5)*cell+stagger+(rand-.5)*cell*.22));
- const y=m.startY+row*m.step+(randY-.5)*Math.min(m.step*.10,22*m.sy);
+ const stagger=row%2?cell*.06:-cell*.06;
+ const x=Math.max(42*m.sx,Math.min(W-42*m.sx,(col+offset+.5)*cell+stagger+(rand-.5)*cell*.34));
+ const y=m.startY+row*m.step+(randY-.5)*Math.min(m.step*.14,26*m.sy);
  return {x,y};
 }
 function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layout=true}={}){
@@ -733,7 +733,7 @@ function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layou
  canvas._guestHitRects=[];
  const valid=items.filter(g=>g.x!==null&&g.x!==undefined&&g.y!==null&&g.y!==undefined&&Number.isFinite(Number(g.x))&&Number.isFinite(Number(g.y)));
  const oldCluster=items.length>=5&&valid.length===items.length&&Math.max(...valid.map(g=>Number(g.y)))<.68;
- const slot=1900,visible=1580,autoIndex=items.length?Math.floor(now/slot)%items.length:-1,phase=now%slot;
+ const slot=3000,visible=2500,autoIndex=items.length?Math.floor(now/slot)%items.length:-1,phase=now%slot;
  items.forEach((g,i)=>{
   const p=rpgDefaultGuestPosition(i,W,H,items.length),useSaved=layout&&!oldCluster&&g.x!==null&&g.x!==undefined&&g.y!==null&&g.y!==undefined;
   const bx=useSaved?Number(g.x)*W:p.x,by=useSaved?Number(g.y)*H:p.y;
