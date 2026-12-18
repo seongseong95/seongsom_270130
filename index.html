@@ -930,6 +930,7 @@ $('fullscreenStage').onclick=async()=>{if(!admin){toast('관리자 로그인 후
 renderAllOptions();drawPreview();
 $('exportControls').classList.add('hidden');$('export').querySelector('.panel').classList.add('viewer-mode');
 // Continuous animation loop keeps the wedding couple and guest sprites moving on the canvases.
+let lastPublicMapFrame=0;
 function animateScenes(){
  const wall=$('wallCanvas'),stage=$('movieStage'),publicMap=$('publicMapCanvas');
  if(wall && !$('admin').classList.contains('hidden') && dragTarget===null && $('admin').classList.contains('active') && admin){drawScene(wall,guests,{bubbles:'all'});}
