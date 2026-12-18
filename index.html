@@ -629,9 +629,11 @@ function rpgSceneMetrics(W,itemCount){
  const sx=W/1280,baseH=W>1000?W*.66:W,sy=baseH/1280;
  const cols=Math.max(2,Math.floor(W/190)),rows=Math.max(1,Math.ceil(itemCount/cols));
  const startY=560*sy,bottom=130*sy;
- const step=rows<=4?Math.max(150*sy,(baseH-startY-bottom)/Math.max(1,rows-1)):170*sy;
- const height=Math.max(baseH,startY+(rows-1)*step+bottom);
- return {sx,sy,baseH,cols,rows,startY,bottom,step,height};
+ // Portrait layouts reserve the whole tall canvas for guests instead of packing them into the first garden panel.
+ const layoutH=W<=1000?Math.max(baseH,440+rows*178+150):baseH;
+ const step=rows<=4?Math.max(150*sy,(layoutH-startY-bottom)/Math.max(1,rows-1)):Math.max(170*sy,(layoutH-startY-bottom)/Math.max(1,rows-1));
+ const height=Math.max(layoutH,startY+(rows-1)*step+bottom);
+ return {sx,sy,baseH,layoutH,cols,rows,startY,bottom,step,height};
 }
 function fitSceneCanvasHeight(canvas,itemCount){
  if(!canvas)return;const m=rpgSceneMetrics(canvas.width||1920,itemCount);
@@ -646,7 +648,10 @@ function drawRpgGround(ctx,W,H){
  const m=rpgSceneMetrics(W,guests.length),baseH=Math.min(H,m.baseH);
  if(typeof gardenBackground!=='undefined'&&gardenBackground.complete&&gardenBackground.naturalWidth){
   ctx.drawImage(gardenBackground,0,0,W,baseH);
-  if(H>baseH)drawNaturalGrassExtension(ctx,W,H,Math.max(0,baseH-24),2718);
+  if(H>baseH){
+   drawNaturalGrassExtension(ctx,W,H,Math.max(0,baseH-24),W<=1000?8642:2718);
+   if(W<=1000)blendGardenIntoLawn(ctx,W,H,baseH);
+  }
   return;
  }
  const lawn=ctx.createLinearGradient(0,0,0,H);lawn.addColorStop(0,'#9bc45e');lawn.addColorStop(.35,'#b5d96d');lawn.addColorStop(1,'#9fc65d');ctx.fillStyle=lawn;ctx.fillRect(0,0,W,H);
