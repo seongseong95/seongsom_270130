@@ -626,113 +626,61 @@ const portraitLawnTile=new Image();
 portraitLawnTile.src='./assets/embedded-064.jpg';
 gardenBackground.onerror=()=>console.error('정원 배경 이미지 로드 실패');gardenBackground.onload=()=>{if($('movieStage'))drawScene($('movieStage'),guests,{bubbles:'all'});if(admin&&$('wallCanvas'))drawScene($('wallCanvas'),guests,{bubbles:'all'});};
 function fitSceneCanvasHeight(canvas,itemCount){
- if(!canvas || (canvas.id!=='wallCanvas' && canvas.id!=='movieStage'))return;
- const W=canvas.width||1920,cols=Math.max(1,Math.floor(W/220));
- const rows=Math.max(1,Math.ceil(itemCount/cols));
- const baseTop=570,rowHeight=300,bottomPad=120;
- const targetHeight=Math.max(1080,baseTop+rows*rowHeight+bottomPad);
- if(canvas.height!==targetHeight){
-   const oldHeight=canvas.height||1080;
-   // Keep manually saved guest positions at the same pixel coordinates after the canvas grows.
-   if(canvas.id==='wallCanvas' && Array.isArray(guests)){
-     guests.forEach(g=>{
-       if(g.y!==null&&g.y!==undefined&&Number.isFinite(Number(g.y))){
-         g.y=Number(g.y)*oldHeight/targetHeight;
-       }
-     });
-   }
-   canvas.height=targetHeight;
- }
+ if(!canvas)return;const cols=Math.max(2,Math.floor((canvas.width||1920)/190)),rows=Math.max(1,Math.ceil(itemCount/cols));
+ const h=Math.max(1080,420+rows*178+150);if(canvas.height!==h)canvas.height=h;
 }
-function drawScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layout=true}={}){
- fitSceneCanvasHeight(canvas,items.length);
- const ctx=canvasCtx(canvas),W=canvas.width,H=canvas.height;
- // Desktop: continue the actual lower garden artwork instead of a flat procedural lawn.
- if(gardenBackground.complete&&gardenBackground.naturalWidth){
-  const im=gardenBackground,sceneH=Math.round(W*im.naturalHeight/im.naturalWidth);
-  ctx.drawImage(im,0,0,im.naturalWidth,im.naturalHeight,0,0,W,sceneH);
-  if(pcLawnFirst.complete&&pcLawnFirst.naturalWidth&&pcLawnTile.complete&&pcLawnTile.naturalWidth){
-   const firstH=Math.round(W*pcLawnFirst.naturalHeight/pcLawnFirst.naturalWidth);
-   const tileH=Math.round(W*pcLawnTile.naturalHeight/pcLawnTile.naturalWidth);
-   const seamOverlap=Math.round(W*64/1672);
-   const firstY=sceneH-seamOverlap;
-   ctx.drawImage(pcLawnFirst,0,0,pcLawnFirst.naturalWidth,pcLawnFirst.naturalHeight,0,firstY,W,firstH);
-   let y=firstY+firstH;
-   while(y<H){
-    ctx.drawImage(pcLawnTile,0,0,pcLawnTile.naturalWidth,pcLawnTile.naturalHeight,0,y,W,tileH);
-    y+=tileH;
-   }
-  }else{
-   drawNaturalGrassExtension(ctx,W,H,sceneH,31415);
-  }
- }else{ctx.fillStyle='#b8d88c';ctx.fillRect(0,0,W,H);}
- // Subtle petals and sparkles float over the garden artwork.
- for(let i=0;i<55;i++){ctx.fillStyle=['#fff0cf','#f6cbd4','#f4e2a7','#d9ebc9'][i%4];ctx.globalAlpha=.75;ctx.fillRect((i*197+47)%W,(i*113+31)%H,5,5)}ctx.globalAlpha=1;
- if(showTitle){
-  ctx.textAlign='center';ctx.font='bold 35px "Gowun Dodum",sans-serif';
-  ctx.lineWidth=7;ctx.lineJoin='round';ctx.strokeStyle='#fff8e9';ctx.fillStyle='#573047';
-  ctx.strokeText('윤성 ♥ 소미의 결혼을 축하합니다',W/2,64);ctx.fillText('윤성 ♥ 소미의 결혼을 축하합니다',W/2,64);
-  ctx.font='bold 20px "Gowun Dodum",sans-serif';ctx.lineWidth=5;
-  ctx.strokeText('OUR PIXEL GUESTBOOK · 2027.01.30',W/2,94);ctx.fillText('OUR PIXEL GUESTBOOK · 2027.01.30',W/2,94);
- }
- // Dedicated high-detail couple sprites: black tuxedo groom and white bridal dress with tiara.
- const groomImg=assetImage('couple-groom'),brideImg=assetImage('couple-bride');
- const coupleY=Math.round(Math.min(H,1080)*.30-60),coupleH=140;
- if(groomImg&&groomImg.complete&&groomImg.naturalWidth){
-   const gh=coupleH,gw=gh*groomImg.naturalWidth/groomImg.naturalHeight;
-   ctx.drawImage(groomImg,Math.round(W*.465-gw/2),coupleY,gw,gh);
- }
- if(brideImg&&brideImg.complete&&brideImg.naturalWidth){
-   const bh=coupleH,bw=bh*brideImg.naturalWidth/brideImg.naturalHeight;
-   ctx.drawImage(brideImg,Math.round(W*.535-bw/2),coupleY,bw,bh);
- }
- ctx.textAlign='center';ctx.font='bold 19px "Gowun Dodum",sans-serif';
- ctx.lineWidth=5;ctx.strokeStyle='#fff8ec';ctx.fillStyle='#573047';
- ctx.strokeText('신랑 윤성',W*.465,coupleY+coupleH+24);ctx.fillText('신랑 윤성',W*.465,coupleY+coupleH+24);
- ctx.strokeText('신부 소미',W*.535,coupleY+coupleH+24);ctx.fillText('신부 소미',W*.535,coupleY+coupleH+24);
- const top=showTitle?Math.round(Math.min(H,1080)*.53):Math.round(Math.min(H,1080)*.49), cols=Math.max(1,Math.floor(W/220)), cellW=W/cols, rows=Math.ceil(items.length/cols), cellH=Math.max(130,Math.min(300,(H-top-50)/Math.max(1,rows)));
+let selectedMapGuest=-1;
+function pixelFlower(ctx,x,y,s=1){
+ ctx.fillStyle='#fff2df';for(let p=0;p<4;p++){const a=p*Math.PI/2;ctx.fillRect(Math.round(x+Math.cos(a)*4*s),Math.round(y+Math.sin(a)*4*s),4*s,4*s);}
+ ctx.fillStyle='#e8b94f';ctx.fillRect(x-s,y-s,3*s,3*s);
+}
+function drawRpgGround(ctx,W,H){
+ ctx.fillStyle='#9bc766';ctx.fillRect(0,0,W,H);
+ const grass=['#8fbd59','#9bc766','#a7ce70','#83ae50'];
+ for(let y=0;y<H;y+=64)for(let x=0;x<W;x+=64){ctx.fillStyle=grass[((x/64*7+y/64*11)%4)|0];ctx.globalAlpha=.28;ctx.fillRect(x+((y/64)%2)*13,y,64,64);}
+ ctx.globalAlpha=1;const aisle=Math.min(460,W*.27),cx=W/2;
+ ctx.fillStyle='#b9a77a';ctx.fillRect(cx-aisle/2-10,0,aisle+20,H);ctx.fillStyle='#d8c99b';ctx.fillRect(cx-aisle/2,0,aisle,H);
+ for(let y=18;y<H;y+=48){ctx.fillStyle='rgba(255,248,220,.22)';ctx.fillRect(cx-aisle/2+12,y,aisle-24,3);}
+ for(let side=0;side<2;side++){const x=side?W-42:18;for(let y=30;y<H;y+=82){ctx.fillStyle='#477b43';ctx.fillRect(x-12,y+8,28,22);ctx.fillStyle='#65964c';ctx.fillRect(x-7,y,30,22);pixelFlower(ctx,x+8,y+4,1.2);pixelFlower(ctx,x-5,y+22,.8);}}
+ for(let i=0;i<Math.floor(W*H/12500);i++){const x=(i*173+47)%W,y=(i*317+83)%H;if(Math.abs(x-W/2)<aisle/2+18)continue;pixelFlower(ctx,x,y,.65+(i%3)*.18);}
+}
+function drawWeddingStage(ctx,W){
+ const x=W/2;ctx.fillStyle='#d9c9a4';ctx.fillRect(x-210,260,420,22);
+ ctx.fillStyle='#fff5df';ctx.fillRect(x-188,170,24,110);ctx.fillRect(x+164,170,24,110);
+ ctx.fillStyle='#c6b38e';ctx.fillRect(x-194,165,36,10);ctx.fillRect(x+158,165,36,10);
+ ctx.fillStyle='#6d9250';ctx.fillRect(x-170,152,340,15);for(let i=0;i<24;i++)pixelFlower(ctx,x-165+i*14,151+(i%3)*5,.9);
+ ctx.fillStyle='#e7d7b7';ctx.fillRect(x-130,282,260,18);ctx.fillStyle='#fff7e8';ctx.fillRect(x-115,270,230,12);
+}
+function drawRpgScene(canvas,items,{bubbles='all',active=-1,showTitle=true,layout=true}={}){
+ const ctx=canvasCtx(canvas),W=canvas.width,H=canvas.height;drawRpgGround(ctx,W,H);drawWeddingStage(ctx,W);
+ if(showTitle){ctx.fillStyle='rgba(34,42,58,.82)';ctx.fillRect(0,0,W,105);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff3d8';ctx.font='bold 34px "Gowun Dodum",sans-serif';ctx.fillText('윤성 ♥ 소미의 결혼식에 오신 걸 환영합니다',W/2,38);ctx.font='18px "Gowun Dodum",sans-serif';ctx.fillStyle='#f5d98d';ctx.fillText('OUR PIXEL GUESTBOOK · 2027.01.30',W/2,78);}
+ const groom=assetImage('couple-groom'),bride=assetImage('couple-bride'),cy=192,ch=92;
+ if(groom?.complete&&groom.naturalWidth){const w=ch*groom.naturalWidth/groom.naturalHeight;ctx.drawImage(groom,W/2-78-w/2,cy,w,ch);}
+ if(bride?.complete&&bride.naturalWidth){const w=ch*bride.naturalWidth/bride.naturalHeight;ctx.drawImage(bride,W/2+78-w/2,cy,w,ch);}
+ ctx.textAlign='center';ctx.font='bold 19px "Gowun Dodum",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
+ [['신랑 윤성',W/2-78],['신부 소미',W/2+78]].forEach(([t,x])=>{ctx.strokeText(t,x,300);ctx.fillText(t,x,300);});
+ const cols=Math.max(2,Math.floor(W/190)),rows=Math.max(1,Math.ceil(items.length/cols)),top=360,rowH=Math.max(150,Math.min(178,(H-top-95)/rows)),cw=W/cols,aisle=Math.min(460,W*.27),left=Math.ceil(cols/2);
+ canvas._guestHitRects=[];
  items.forEach((g,i)=>{
-  if(active>=0 && bubbles==='sequence' && i!==active){} // still draw all avatars
-  const col=i%cols,row=Math.floor(i/cols),cx=col*cellW+cellW/2,cy=top+row*cellH;
-  const baseX=(g.x!==null&&g.x!==undefined&&layout)?g.x*W:cx;
-  const baseY=(g.y!==null&&g.y!==undefined&&layout)?g.y*H:cy;
-  // Each guest sprite gets a staggered idle/walk/jump cycle. The character itself moves;
-  // its speech bubble and name follow along. Keep the movement within its own grid cell.
-  const now=performance.now()/1000, phase=(now+(i*1.73))%8.4;
-  let moveX=0,moveY=0,walkLean=0;
-  if(phase<3.1){moveX=Math.sin(phase*5.4)*Math.min(5,cellW*.025);moveY=Math.abs(Math.sin(phase*5.4))*-2.5;walkLean=Math.sin(phase*5.4)*.035;}
-  else if(phase>=4.2&&phase<4.9){moveY=-Math.sin((phase-4.2)/.7*Math.PI)*18;}
-  else if(phase>=6.0&&phase<6.45){moveX=Math.sin((phase-6.0)/.45*Math.PI)*7;moveY=-Math.sin((phase-6.0)/.45*Math.PI)*5;}
-  const x=baseX+moveX, y=baseY+moveY;
-  const showBubble=bubbles==='all'||(bubbles==='sequence'&&i===active);
-  if(showBubble){
-   const maxW=Math.min(cellW-12,200),layoutBubble=bubbleLayout(g.message||'',maxW),lines=layoutBubble.lines,bw=layoutBubble.width,bh=layoutBubble.height,topY=y-22-bh;
-   // Match the HTML preview and guest wall: warm white fill, dark 2px outline, offset shadow and lower-left tail.
-   ctx.fillStyle='#34382f';ctx.fillRect(x-bw/2+4,topY+4,bw,bh);
-   ctx.fillStyle='#34382f';ctx.beginPath();ctx.moveTo(x-bw/2+17,topY+bh-2);ctx.lineTo(x-bw/2+32,topY+bh-2);ctx.lineTo(x-bw/2+23,topY+bh+8);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#fffdf8';ctx.strokeStyle='#34382f';ctx.lineWidth=2;ctx.fillRect(x-bw/2,topY,bw,bh);ctx.strokeRect(x-bw/2,topY,bw,bh);
-   ctx.beginPath();ctx.moveTo(x-bw/2+15,topY+bh-1);ctx.lineTo(x-bw/2+29,topY+bh-1);ctx.lineTo(x-bw/2+22,topY+bh+7);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.font='bold 15px "Gowun Dodum",sans-serif';ctx.fillStyle='#25232a';ctx.textAlign='center';lines.forEach((line,j)=>ctx.fillText(line,x,topY+26+j*23,bw-24));
+  const row=Math.floor(i/cols),col=i%cols;let cx;
+  if(col<left)cx=(col+.5)*(W/2-aisle/2)/left;else{const rc=col-left,rcount=cols-left;cx=W/2+aisle/2+(rc+.5)*(W/2-aisle/2)/rcount;}
+  const bx=(g.x!==null&&g.x!==undefined&&layout)?g.x*W:cx,by=(g.y!==null&&g.y!==undefined&&layout)?g.y*H:top+row*rowH+rowH*.48;
+  const phase=performance.now()/1000+i*1.71,x=bx+Math.sin(phase*1.8)*Math.min(5,cw*.035),y=by-Math.max(0,Math.sin(phase*1.3+i))*2.5,sw=Math.min(58,cw*.34),sh=sw*1.4;
+  if((bubbles==='sequence'&&i===active)||(bubbles==='all'&&i===selectedMapGuest)){
+   const bm=bubbleLayout(g.message||'',Math.min(230,cw-10),'bold 15px "Gowun Dodum",sans-serif'),bw=bm.width,bh=bm.lines.length*21+22,px=x-bw/2,py=y-sh-34-bh;
+   ctx.fillStyle='#24251f';ctx.fillRect(px+4,py+4,bw,bh);ctx.fillStyle='#fffdf8';ctx.strokeStyle='#34382f';ctx.lineWidth=3;ctx.fillRect(px,py,bw,bh);ctx.strokeRect(px,py,bw,bh);
+   ctx.beginPath();ctx.moveTo(x-7,py+bh-1);ctx.lineTo(x+8,py+bh-1);ctx.lineTo(x,py+bh+10);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 15px "Gowun Dodum",sans-serif';ctx.fillStyle='#25232a';bm.lines.forEach((line,j)=>ctx.fillText(line,x,py+13+j*21,bw-12));
   }
-  // Small alternating lean creates a pixel-art walking rhythm without adding text/icons.
-  ctx.save();
-  ctx.translate(x,y+110);
-  ctx.rotate(walkLean);
-  drawSprite(ctx,-42, -72,0.42,g.avatar);
-  ctx.restore();
-  // Guest names use the same elegant outlined type treatment as the couple labels.
-  ctx.save();
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  const nameMax=Math.max(82,cellW-18);
-  ctx.font='bold 22px "Gowun Dodum",sans-serif';
-  const nameLines=wrapText(ctx,String(g.name||'하객'),nameMax);
-  ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#fff8ec';ctx.fillStyle='#573047';
-  if(nameLines.length===1){ctx.strokeText(nameLines[0],x,y+171,nameMax);ctx.fillText(nameLines[0],x,y+171,nameMax)}
-  else {ctx.font='bold 19px "Gowun Dodum",sans-serif';nameLines.slice(0,2).forEach((line,j)=>{ctx.strokeText(line,x,y+164+j*20,nameMax);ctx.fillText(line,x,y+164+j*20,nameMax)})}
-  ctx.restore();
+  ctx.fillStyle='rgba(43,59,36,.25)';ctx.fillRect(x-sw*.34,y+5,sw*.68,6);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x-sw/2,y-sh+Math.abs(Math.sin(phase*2))*.9);drawSprite(ctx,0,0,sw/200,g.avatar);ctx.restore();
+  ctx.font='bold 17px "Gowun Dodum",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#fff8e8';ctx.fillStyle='#573047';
+  const name=String(g.name||'하객').slice(0,12);ctx.strokeText(name,x,y+9,cw-8);ctx.fillText(name,x,y+9,cw-8);
+  canvas._guestHitRects.push({index:i,x,y,w:Math.max(58,cw*.65),h:sh+28});
  });
- if(showTitle){ctx.fillStyle='#30332d';ctx.textAlign='center';ctx.font='16px "Gowun Dodum",sans-serif';ctx.fillText(`${items.length}명의 마음이 함께합니다`,W/2,H-22)}
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff8e8';ctx.font='bold 20px "Gowun Dodum",sans-serif';ctx.fillText(items.length+'명의 하객이 축하를 전합니다',W/2,H-36);
 }
+function drawScene(canvas,items,opts={}){if(!canvas)return;fitSceneCanvasHeight(canvas,items.length);drawRpgScene(canvas,items,opts);}
 function wrapText(ctx,text,max){const out=[];let line='';for(const ch of text){if(ch==='\n'){out.push(line);line='';continue}const test=line+ch;if(ctx.measureText(test).width>max&&line){out.push(line);line=ch}else line=test}if(line||!out.length)out.push(line);return out}
 function pixelRect(ctx,x,y,w,h,fill,stroke){ctx.fillStyle=fill;ctx.fillRect(x-w/2,y,w,h);ctx.strokeStyle=stroke;ctx.strokeRect(x-w/2,y,w,h)}
 let selectedGuestIds=new Set();
@@ -773,19 +721,8 @@ function ensurePortraitViewer(){
 
 let viewerAnimationToken=0,viewerRaf=0,viewerStartedAt=0;
 const portraitMotion={cols:2,cellW:380,headerH:360,footerH:120};
-function portraitRowMetrics(row){
- const group=guests.slice(row*portraitMotion.cols,(row+1)*portraitMotion.cols);
- const maxLines=Math.max(1,...group.map(g=>bubbleLayout(g.message||'',portraitMotion.cellW-34,'bold 22px "Gowun Dodum",sans-serif').lines.length));
- const bubbleHeight=maxLines*30+28,avatarOffset=Math.max(220,bubbleHeight+35);
- return {avatarOffset,height:avatarOffset+235};
-}
-function portraitCanvasSize(){
- const rows=Math.ceil(guests.length/portraitMotion.cols);
- let contentHeight=0;for(let row=0;row<rows;row++)contentHeight+=portraitRowMetrics(row).height;
- return {width:760,height:Math.max(1250,portraitMotion.headerH+205+contentHeight+portraitMotion.footerH+90)};
-}
-
-
+function portraitRowMetrics(row){return {height:178,avatarOffset:0};}
+function portraitCanvasSize(){const rows=Math.max(1,Math.ceil(guests.length/4));return {width:760,height:Math.max(1250,440+rows*178+150)};}
 function blendGardenIntoLawn(ctx,W,H,sceneH){
  // Cross-fade the bottom of the illustrated garden into the extended lawn.
  // The long gradient removes the hard horizontal cut without repeating or stretching the garden.
@@ -857,130 +794,7 @@ function drawNaturalGrassExtension(ctx,W,H,startY,seed=2718){
 }
 
 function drawPortraitFrame(now,elapsed,revealAll=false){
- ensurePortraitViewer();
- const c=viewerCanvas,ctx=c.getContext('2d');
- const size=portraitCanvasSize();
- if(c.width!==size.width||c.height!==size.height){c.width=size.width;c.height=size.height;}
- const W=c.width,H=c.height,cols=portraitMotion.cols,cellW=portraitMotion.cellW;
- // Mobile only: retain the full garden artwork, then continue its lawn texture
- // downward with a copied lower-garden tile instead of a flat procedural fill.
- // The desktop movieStage background and renderer are deliberately unchanged.
- ctx.clearRect(0,0,W,H);
- if(gardenBackground.complete&&gardenBackground.naturalWidth){
-   const im=gardenBackground;
-   const sceneH=Math.round(W*im.naturalHeight/im.naturalWidth);
-   ctx.drawImage(im,0,0,im.naturalWidth,im.naturalHeight,0,0,W,sceneH);
-   if(portraitLawnFirst.complete&&portraitLawnFirst.naturalWidth&&portraitLawnTile.complete&&portraitLawnTile.naturalWidth){
-     const firstH=Math.round(W*portraitLawnFirst.naturalHeight/portraitLawnFirst.naturalWidth);
-     const tileH=Math.round(W*portraitLawnTile.naturalHeight/portraitLawnTile.naturalWidth);
-     const seamOverlap=Math.round(W*48/900);
-     const firstY=sceneH-seamOverlap;
-     ctx.drawImage(portraitLawnFirst,0,0,portraitLawnFirst.naturalWidth,portraitLawnFirst.naturalHeight,0,firstY,W,firstH);
-     let y=firstY+firstH;
-     while(y<H){
-       ctx.drawImage(portraitLawnTile,0,0,portraitLawnTile.naturalWidth,portraitLawnTile.naturalHeight,0,y,W,tileH);
-       y+=tileH;
-     }
-   }else{
-     drawNaturalGrassExtension(ctx,W,H,sceneH,31415);
-   }
- }else{
-   const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#26344b');grad.addColorStop(.35,'#f4d9d2');grad.addColorStop(1,'#b9d88c');
-   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
- }
- ctx.fillStyle='rgba(28,35,50,.18)';ctx.fillRect(0,0,W,H);
- // Soft floating sparkle accents; positions change every frame.
- for(let i=0;i<30;i++){
-   const x=(i*173+Math.sin(elapsed*.8+i)*22)%W;
-   const y=(i*251-elapsed*18%(H+40)+H+40)%(H+40);
-   ctx.globalAlpha=.28+.35*(.5+.5*Math.sin(elapsed*2+i));
-   ctx.fillStyle=i%2?'#fff0cf':'#f6cbd4';
-   ctx.fillRect(x,y,5,5);
- }
- ctx.globalAlpha=1;
-
- // Header plaque and wedding title.
- ctx.fillStyle='rgba(31,39,57,.78)';ctx.fillRect(0,0,W,portraitMotion.headerH);
- ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillStyle='#f6dc9a';ctx.font='bold 28px "Gowun Dodum",sans-serif';
- ctx.fillText('✦  A LITTLE NOTE, A FOREVER MEMORY  ✦',W/2,48);
- ctx.fillStyle='#fff4dc';ctx.font='bold 49px "Press Start 2P",monospace';
- ctx.fillText('OUR PIXEL',W/2,122);
- ctx.fillText('GUESTBOOK',W/2,190);
- ctx.font='bold 35px "Gowun Dodum",sans-serif';
- ctx.fillText('윤성 ♥ 소미',W/2,254);
- ctx.font='24px "Gowun Dodum",sans-serif';ctx.fillText('2027. 01. 30',W/2,304);
-
- // Couple artwork, drawn from the embedded couple sprites rather than a captured wall image.
- const groomImg=assetImage('couple-groom'),brideImg=assetImage('couple-bride');
- const coupleY=portraitMotion.headerH+6,coupleH=150;
- if(groomImg?.complete&&groomImg.naturalWidth){
-   const w=coupleH*groomImg.naturalWidth/groomImg.naturalHeight;
-   ctx.drawImage(groomImg,W*.43-w/2,coupleY,w,coupleH);
- }
- if(brideImg?.complete&&brideImg.naturalWidth){
-   const w=coupleH*brideImg.naturalWidth/brideImg.naturalHeight;
-   ctx.drawImage(brideImg,W*.57-w/2,coupleY,w,coupleH);
- }
- ctx.fillStyle='#fffaf0';ctx.font='bold 20px "Gowun Dodum",sans-serif';
- ctx.fillText('신랑 윤성',W*.43,coupleY+coupleH+17);
- ctx.fillText('신부 소미',W*.57,coupleY+coupleH+17);
-
- let gridTop=portraitMotion.headerH+205;
- const rowTops=[];for(let row=0;row<Math.ceil(guests.length/cols);row++){rowTops[row]=gridTop;gridTop+=portraitRowMetrics(row).height;}
- guests.forEach((g,i)=>{
-   const col=i%cols,row=Math.floor(i/cols);
-   const rowTop=rowTops[row],metrics=portraitRowMetrics(row),cx=col*cellW+cellW/2;
-
-   // Each guest owns one fixed vertical lane: bubble, avatar, then name.
-   // This prevents long messages or animated movement from separating the three.
-   const arrival=Math.max(0,Math.min(1,(elapsed-i*.18)/.82));
-   if(!revealAll&&arrival<=0)return;
-   const eased=1-Math.pow(1-arrival,3);
-   const phase=elapsed*2.4+i*1.37;
-   const walkX=Math.sin(phase*2.2)*3;
-   const hop=Math.max(0,Math.sin(phase*1.45+i*.5))*3;
-   const x=cx+walkX;
-   const avatarTop=rowTop+metrics.avatarOffset+(1-eased)*36-hop;
-   const bubbleProgress=Math.max(0,Math.min(1,(arrival-.12)/.48));
-
-   // Speech bubble is fixed at the top of this guest's lane.
-   if(bubbleProgress>0){
-     const bm=bubbleLayout(g.message||'',cellW-34,'bold 15px "Gowun Dodum",sans-serif');
-     const bw=Math.min(cellW-34,Math.max(150,bm.width));
-     const lines=bm.lines;
-     const bh=Math.max(48,lines.length*21+20);
-     const pop=.94+.06*bubbleProgress;
-     const bx=cx-bw/2,by=rowTop+5;
-     ctx.save();ctx.globalAlpha=bubbleProgress;ctx.translate(cx,by+bh/2);ctx.scale(pop,pop);
-     ctx.fillStyle='#34382f';ctx.fillRect(-bw/2+4,-bh/2+4,bw,bh);
-     ctx.fillStyle='#fffdf8';ctx.strokeStyle='#34382f';ctx.lineWidth=2;
-     ctx.fillRect(-bw/2,-bh/2,bw,bh);ctx.strokeRect(-bw/2,-bh/2,bw,bh);
-     ctx.beginPath();ctx.moveTo(-bw/2+18,bh/2-1);ctx.lineTo(-bw/2+34,bh/2-1);ctx.lineTo(-bw/2+25,bh/2+10);ctx.closePath();ctx.fill();ctx.stroke();
-     ctx.font='bold 22px "Gowun Dodum",sans-serif';ctx.fillStyle='#25232a';ctx.textAlign='center';ctx.textBaseline='middle';
-     lines.forEach((line,j)=>ctx.fillText(line,0,(j-(lines.length-1)/2)*30,bw-18));
-     ctx.restore();
-   }
-
-   // Character is centered directly below its own bubble.
-   ctx.save();ctx.globalAlpha=arrival;
-   ctx.translate(x,avatarTop+78.4);
-   ctx.rotate(Math.sin(phase*1.1)*.018);
-   ctx.scale(1+Math.sin(phase*2)*.012,1-Math.sin(phase*2)*.012);
-   drawSprite(ctx,-61.6,-78.4,.56,g.avatar);
-   ctx.restore();
-
-   // Name sits immediately beneath the character, in the same center column.
-   ctx.save();ctx.globalAlpha=arrival;ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.font='bold 20px "Gowun Dodum",sans-serif';ctx.lineJoin='round';ctx.lineWidth=5;
-   ctx.strokeStyle='#fff8ec';ctx.fillStyle='#573047';
-   ctx.strokeText(String(g.name||'하객'),cx,rowTop+metrics.avatarOffset+200,cellW-24);
-   ctx.fillText(String(g.name||'하객'),cx,rowTop+metrics.avatarOffset+200,cellW-24);
-   ctx.restore();
- });
- ctx.fillStyle='#fff5dc';ctx.textAlign='center';ctx.font='bold 25px "Gowun Dodum",sans-serif';
- ctx.fillText(`${guests.length}명의 마음이 함께합니다`,W/2,H-65);
- ctx.font='20px "Gowun Dodum",sans-serif';ctx.fillText('함께해 주셔서 감사합니다 ♥',W/2,H-32);
+ ensurePortraitViewer();const c=viewerCanvas,size=portraitCanvasSize();if(c.width!==size.width||c.height!==size.height){c.width=size.width;c.height=size.height;}drawRpgScene(c,guests,{bubbles:'all'});
 }
 function animatePortraitReveal(){
  viewerAnimationToken++;
@@ -1028,6 +842,15 @@ async function closePortraitViewer(){
  }
  showTab('create');
 }
+
+function selectGuestAtCanvas(canvas,event){
+ const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width*canvas.width,y=(event.clientY-rect.top)/rect.height*canvas.height;
+ const hits=canvas._guestHitRects||[];let best=null,dist=Infinity;
+ for(const h of hits){const dx=x-h.x,dy=y-(h.y-h.h*.35),d=dx*dx+dy*dy;if(Math.abs(dx)<h.w*.65&&Math.abs(dy)<h.h*.8&&d<dist){best=h;dist=d;}}
+ if(best){selectedMapGuest=best.index;if(canvas===viewerCanvas)drawRpgScene(canvas,guests,{bubbles:'all'});else drawScene(canvas,guests,{bubbles:'all'});}
+}
+$('movieStage').addEventListener('click',e=>selectGuestAtCanvas(e.currentTarget,e));
+$('wallCanvas').addEventListener('click',e=>{if(!dragEnabled)selectGuestAtCanvas(e.currentTarget,e)});
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
  if(b.dataset.tab==='export' && window.matchMedia('(max-width: 760px)').matches){
    openPortraitViewer();
@@ -1051,7 +874,7 @@ document.addEventListener('keydown',e=>{
  }
 });
 function seedPreview(){guests=[normalized({id:'demo1',name:'민지',message:'두 분의 결혼을 축하해요!',avatar:{gender:'feminine',skin:COLORS.skin[1],hair:'long',hairColor:COLORS.hair[1],outfit:'dress',outfitColor:COLORS.outfit[1],accessory:'flower'}}),normalized({id:'demo2',name:'준호',message:'늘 행복하고 웃음 가득하길!',avatar:{gender:'masculine',skin:COLORS.skin[2],hair:'short',hairColor:COLORS.hair[0],outfit:'suit',outfitColor:COLORS.outfit[2],accessory:'glasses'}})];renderWall();drawScene($('movieStage'),guests,{bubbles:'all'});$('syncState').textContent='미리보기 모드'}
-async function loadGuests(){if(!db){seedPreview();return}const localPositions=new Map(guests.map(g=>[String(g.id),{x:g.x,y:g.y}]));const keepLocalPositions=admin&&layoutDirty;const settingResult=await db.from('wedding_settings').select('submissions_open').eq('id',1).maybeSingle();if(!settingResult.error&&settingResult.data){submissionsOpen=settingResult.data.submissions_open;$('subStatus').textContent='참여 상태: '+(submissionsOpen?'열림':'마감')}const {data,error}=await db.from('wedding_guests').select('id,name,message,avatar,created_at,x,y').order('created_at',{ascending:true}).limit(1000);if(error){toast('데이터를 불러오지 못했습니다. 설정을 확인해주세요.');console.error(error);return}guests=(data||[]).map(row=>{const g=normalized(row),p=localPositions.get(String(g.id));return keepLocalPositions&&p&&p.x!=null&&p.y!=null?{...g,x:p.x,y:p.y}:g});$('syncState').textContent='실시간 연결';renderWall();if(admin){drawScene($('wallCanvas'),guests,{bubbles:'all'});renderAdminList();updateAdminDashboard()}drawScene($('movieStage'),guests,{bubbles:'all'})}
+async function loadGuests(){selectedMapGuest=-1;if(!db){seedPreview();return}const localPositions=new Map(guests.map(g=>[String(g.id),{x:g.x,y:g.y}]));const keepLocalPositions=admin&&layoutDirty;const settingResult=await db.from('wedding_settings').select('submissions_open').eq('id',1).maybeSingle();if(!settingResult.error&&settingResult.data){submissionsOpen=settingResult.data.submissions_open;$('subStatus').textContent='참여 상태: '+(submissionsOpen?'열림':'마감')}const {data,error}=await db.from('wedding_guests').select('id,name,message,avatar,created_at,x,y').order('created_at',{ascending:true}).limit(1000);if(error){toast('데이터를 불러오지 못했습니다. 설정을 확인해주세요.');console.error(error);return}guests=(data||[]).map(row=>{const g=normalized(row),p=localPositions.get(String(g.id));return keepLocalPositions&&p&&p.x!=null&&p.y!=null?{...g,x:p.x,y:p.y}:g});$('syncState').textContent='실시간 연결';renderWall();if(admin){drawScene($('wallCanvas'),guests,{bubbles:'all'});renderAdminList();updateAdminDashboard()}drawScene($('movieStage'),guests,{bubbles:'all'})}
 $('guestForm').onsubmit=async e=>{e.preventDefault();if(!submissionsOpen){toast('축하 메시지 접수가 마감되었습니다.');return}const name=$('guestName').value.trim(),message=$('message').value.trim();if(!name||!message)return;if(!db){toast('미리보기 모드입니다. README 설정 후 실제 등록이 가능합니다.');return}
  const btn=$('submitBtn');btn.disabled=true;const {error}=await db.from('wedding_guests').insert({name,message,avatar:getAvatar()});btn.disabled=false;if(error){toast(error.message&&error.message.includes('submissions are closed')?'축하 메시지 접수가 마감되었습니다.':'등록에 실패했습니다. 잠시 후 다시 시도해주세요.');console.error(error);return}toast('캐릭터와 축하 메시지를 등록했어요 ♥');e.target.reset();drawPreview();await loadGuests();showTab('wall')};
 $('resetAvatar')?.addEventListener('click',()=>{state.hairId='wave_dark';state.expressionId='smile';state.outfitId='navy_suit';state.accessoryId='none';renderAllOptions();drawPreview()});
